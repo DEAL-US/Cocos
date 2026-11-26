@@ -157,7 +157,7 @@ def sparql_view(request):
     """Read-only SPARQL endpoint over the registry (SPARQL 1.1 protocol: GET ?query= or POST).
 
     A GET with no query gets the Service Description of the endpoint. SELECT and ASK results are
-    JSON (default), XML or CSV; CONSTRUCT and DESCRIBE results are Turtle (default) or JSON-LD. The usual prefixes (schema, edam, obo, amrf...) are predefined.
+    JSON (default), XML or CSV (only SELECT); CONSTRUCT and DESCRIBE results are Turtle (default) or JSON-LD. The usual prefixes (schema, edam, obo, amrf...) are predefined.
     Updates, SERVICE (queries to other endpoints) and queries over MAX_QUERY_LENGTH are refused.
     """
     if request.method == 'OPTIONS':
@@ -183,12 +183,16 @@ def sparql_view(request):
     if _uses_service(prepared.algebra):
         return _error('SERVICE (queries to other endpoints) is not allowed.')
 
-    result = registry_graph().query(prepared)
     accept = request.headers.get('Accept', '')
-    if result.type in ('SELECT', 'ASK'):
-        media_type = next((media for media in RESULT_FORMATS if media in accept), 'application/sparql-results+json')
-        return _cors(HttpResponse(result.serialize(format=RESULT_FORMATS[media_type]), content_type=f'{media_type}; charset=utf-8'))
-    graph = bind_prefixes(Graph()) + result.graph
+    try:  # a valid query rdflib cannot answer here (e.g. GRAPH over a single graph, ASK as CSV) is the client's
+        result = registry_graph().query(prepared)
+        if result.type in ('SELECT', 'ASK'):
+            media_type = next((media for media in RESULT_FORMATS if media in accept), 'application/sparql-results+json')
+            return _cors(HttpResponse(result.serialize(format=RESULT_FORMATS[media_type]),
+                                      content_type=f'{media_type}; charset=utf-8'))
+        graph = bind_prefixes(Graph()) + result.graph
+    except Exception as error:  # rdflib raises plain Exceptions for these
+        return _error(f'The endpoint cannot answer this query: {error}')
     return rdf_response(graph, 'json-ld' if JSON_LD in accept else 'turtle')
 
 

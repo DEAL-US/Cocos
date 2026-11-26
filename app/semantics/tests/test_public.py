@@ -170,6 +170,17 @@ class SparqlEndpointTests(ConversionFlowMixin, TestCase):
             with self.subTest(label):
                 self.assertEqual(self.query(query).status_code, 400)
 
+    def test_valid_queries_it_cannot_answer_are_bad_requests_not_server_errors(self):
+        cases = {  # the registry is one graph, not a dataset; CSV is only defined for SELECT results
+            'named graphs': ('SELECT ?g WHERE { GRAPH ?g { ?s ?p ?o } }', None),
+            'ASK as CSV': ('ASK { ?s ?p ?o }', 'text/csv'),
+        }
+        for label, (query, accept) in cases.items():
+            with self.subTest(label):
+                response = self.query(query, accept=accept)
+                self.assertEqual(response.status_code, 400)
+                self.assertContains(response, 'cannot answer', status_code=400)
+
     def test_the_samples_of_the_users_are_never_exposed(self):
         with FakeBioService():
             self.client.post(reverse('conversion:annotation_from_json'), data={'feature_file': bakta_json()})
