@@ -10,6 +10,7 @@ from semantics.registry.graph import framework_steps
 from semantics.registry.steps import steps_graph
 from semantics.registry.vocabulary import load_vocabulary
 from semantics.registry.terms import TERMS_FILE, TermError, _term_url, fetch_terms, reused_terms
+from semantics.validation import shapes_graph
 
 MEROPENEM, CARBAPENEM = OBO.ARO_0000073, OBO.ARO_0000020
 
@@ -51,12 +52,13 @@ class FetchTermsTests(SimpleTestCase):
 
 
 class TermsFileTests(SimpleTestCase):
-    def test_every_reused_term_of_every_descriptor_has_a_label(self):
-        """Fails when a descriptor uses a term not in terms.ttl: run `manage.py fetch_terms`.
+    def test_every_reused_term_of_every_descriptor_and_shape_has_a_label(self):
+        """Fails when a descriptor or a shape uses a term not in terms.ttl: run `manage.py fetch_terms`.
 
-        It reads every descriptor on disk, because a model whose terms are missing is not registered.
+        It reads every descriptor on disk, because a model whose terms are missing is not registered,
+        and the shapes, which name the terms of the verdicts of the results (NCIT).
         """
-        graph = load_vocabulary() + steps_graph(framework_steps())
+        graph = load_vocabulary() + steps_graph(framework_steps()) + shapes_graph()
         for path in all_descriptor_paths():
             graph += load_descriptor(path)
         terms = Graph().parse(TERMS_FILE, format='turtle')
