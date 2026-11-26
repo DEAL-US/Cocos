@@ -157,8 +157,8 @@ class ProvenanceTests(ConversionFlowMixin, TestCase):
     def test_a_verdict_inferred_from_a_class_is_derived_from_the_result_about_it(self):
         with FakeBioService():
             self.client.post(reverse('conversion:annotation_from_json'), data={'feature_file': bakta_json()})
-        task = self.predict({'meropenem': {'call': 'possible', 'evidence': [{'gene': 'blaKPC-2'}],
-                                           'inferred_from': ['ARO:0000020']}})
+        task = self.predict({'meropenem': {'call': 'possible', 'inferred_from': ['ARO:0000020'],
+                                           'evidence_by_class': {'ARO:0000020': [{'gene': 'blaKPC-2'}]}}})
         graph = self.provenance()
         activity = URIRef(f'{SAMPLE}#task-{task.pk}')
 
@@ -168,6 +168,44 @@ class ProvenanceTests(ConversionFlowMixin, TestCase):
         self.assertEqual(graph.value(carbapenem, OBO.IAO_0000136), OBO.ARO_0000020)
         self.assertIn((carbapenem, RDF.type, OBO.NCIT_C206382), graph)
         self.assertEqual(graph.value(graph.value(carbapenem, PROV.wasDerivedFrom), SCHEMA.name), Literal('blaKPC-2'))
+        self.assertEqual([str(problem) for problem in violations(validate(graph))], [])
+
+    def test_each_class_a_verdict_is_inferred_from_has_only_its_own_evidence(self):
+        with FakeBioService():
+            self.client.post(reverse('conversion:annotation_from_json'), data={'feature_file': bakta_json()})
+        kpc, tem = {'gene': 'blaKPC-2'}, {'gene': 'blaTEM-1'}
+        task = self.predict({  # carbapenems by KPC and beta-lactams by TEM: meropenem is both, ampicillin a beta-lactam
+            'meropenem': {'call': 'R', 'inferred_from': ['ARO:0000020', 'ARO:3000007'],
+                          'evidence_by_class': {'ARO:0000020': [kpc], 'ARO:3000007': [tem]}},
+            'ampicillin': {'call': 'R', 'inferred_from': ['ARO:3000007'], 'evidence_by_class': {'ARO:3000007': [tem]}},
+        })
+        graph = self.provenance()
+        activity = URIRef(f'{SAMPLE}#task-{task.pk}')
+
+        def genes(result):
+            return {str(name) for evidence in graph.objects(result, PROV.wasDerivedFrom)
+                    for name in graph.objects(evidence, SCHEMA.name)}
+
+        self.assertEqual(genes(result_iri(activity, 'ARO:0000020')), {'blaKPC-2'})
+        self.assertEqual(genes(result_iri(activity, 'ARO:3000007')), {'blaTEM-1'})
+        self.assertEqual(set(graph.objects(result_iri(activity, 'meropenem'), PROV.wasDerivedFrom)),
+                         {result_iri(activity, 'ARO:0000020'), result_iri(activity, 'ARO:3000007')})
+        names =[list(graph.objects(node, SCHEMA.name)) for node in set(graph.objects(None, PROV.wasDerivedFrom))
+                 if '-evidence-' in str(node)]
+        self.assertTrue(names and all(len(name) == 1 for name in names))  # no evidence node with two genes
+        self.assertEqual([str(problem) for problem in violations(validate(graph))], [])
+
+    def test_a_verdict_inferred_before_the_evidence_was_kept_by_class_claims_no_evidence(self):
+        with FakeBioService():
+            self.client.post(reverse('conversion:annotation_from_json'), data={'feature_file': bakta_json()})
+        task = self.predict({'meropenem': {'call': 'R', 'evidence': [{'gene': 'blaKPC-2'}, {'gene': 'blaTEM-1'}],
+                                           'inferred_from': ['ARO:0000020', 'ARO:3000007']}})  # combined, as stored before
+        graph = self.provenance()
+        activity = URIRef(f'{SAMPLE}#task-{task.pk}')
+
+        for curie in ('ARO:0000020', 'ARO:3000007'):
+            self.assertIn((result_iri(activity, curie), RDF.type, OBO.NCIT_C85562), graph)  # still a resistance result
+            self.assertEqual(list(graph.objects(result_iri(activity, curie), PROV.wasDerivedFrom)), [])
         self.assertEqual([str(problem) for problem in violations(validate(graph))], [])
 
     def test_the_trust_of_a_prediction_is_about_its_result(self):

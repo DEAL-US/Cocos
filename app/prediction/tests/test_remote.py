@@ -97,8 +97,9 @@ RESULTS = [
 ]
 
 
-MEROPENEM, CARBAPENEM, CEFOTAXIME = 'ARO:0000073', 'ARO:0000020', 'ARO:3000645'
+MEROPENEM, CARBAPENEM, CEFOTAXIME, BETA_LACTAM = 'ARO:0000073', 'ARO:0000020', 'ARO:3000645', 'ARO:3000007'
 GENE = {'gene': 'blaKPC-2'}
+TEM = {'gene': 'blaTEM-1'}
 
 
 class ResultsByAntibioticTests(SimpleTestCase):
@@ -109,7 +110,13 @@ class ResultsByAntibioticTests(SimpleTestCase):
 
     def test_a_result_about_a_class_applies_to_its_antibiotics_and_says_so(self):
         self.assertEqual(self.results([{'about': CARBAPENEM, 'call': 'possible', 'evidence': [GENE]}]),
-                         {'call': 'possible', 'evidence': [GENE], 'inferred_from': [CARBAPENEM]})
+                         {'call': 'possible', 'inferred_from': [CARBAPENEM], 'evidence_by_class': {CARBAPENEM: [GENE]}})
+
+    def test_a_verdict_inferred_from_several_classes_keeps_the_evidence_of_each(self):
+        result = self.results([{'about': CARBAPENEM, 'call': 'R', 'evidence': [GENE]},
+                               {'about': BETA_LACTAM, 'call': 'R', 'evidence': [TEM]}])
+        self.assertEqual(result, {'call': 'R', 'inferred_from': [CARBAPENEM, BETA_LACTAM],
+                                  'evidence_by_class': {CARBAPENEM: [GENE], BETA_LACTAM: [TEM]}})
 
     def test_a_class_does_not_apply_to_antibiotics_outside_it(self):
         self.assertEqual(self.results([{'about': CARBAPENEM, 'call': 'R'}], 'cefotaxime'), NO_RESULT)
@@ -118,7 +125,7 @@ class ResultsByAntibioticTests(SimpleTestCase):
         result = self.results([{'about': MEROPENEM, 'call': 'S', 'evidence': [{'gene': 'blaEC-5'}]},
                                {'about': CARBAPENEM, 'call': 'possible', 'evidence': [GENE]},
                                {'about': CARBAPENEM, 'call': 'not_detected'}])
-        self.assertEqual(result, {'call': 'possible', 'evidence': [GENE], 'inferred_from': [CARBAPENEM]})
+        self.assertEqual(result, {'call': 'possible', 'inferred_from': [CARBAPENEM], 'evidence_by_class': {CARBAPENEM: [GENE]}})
 
     def test_a_verdict_about_the_antibiotic_itself_is_not_inferred_and_has_only_its_evidence(self):
         result = self.results([{'about': MEROPENEM, 'call': 'S', 'evidence': [{'gene': 'blaEC-5'}]},

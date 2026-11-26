@@ -199,7 +199,8 @@ def _results_by_antibiotic(service_results, antibiotics):
     An antibiotic gets the results about it and about the classes above it in ARO (terms.ttl): a
     result about carbapenems applies to meropenem. With several calls, its verdict is the worst one
     (SEVERITY), with the evidence of the results that gave it (only of those about the antibiotic
-    itself, if any is) or else `inferred_from` the classes they are about. A score is only taken from a result about the
+    itself, if any is) or else `inferred_from` the classes they are about, with the evidence of each
+    class in `evidence_by_class`. A score is only taken from a result about the
     antibiotic. NO_RESULT if nothing is about it, or what is about it is not a valid result.
     """
     about = [(OBO[result.get('about', '').replace(':', '_')], result) for result in service_results]
@@ -224,13 +225,21 @@ def _combine(term, matching):
     worst = min(SEVERITY.index(result['call']) for _, result in called)
     winners = [(subject, result) for subject, result in called if SEVERITY.index(result['call']) == worst]
     exact = [(subject, result) for subject, result in winners if subject == term]
-    classes = [] if exact else sorted({subject for subject, _ in winners})
+    if exact:
+        return as_result({'call': SEVERITY[worst], 'score': score,
+                          'evidence': [item for _, result in exact for item in result.get('evidence', [])]})
+    classes = sorted({subject for subject, _ in winners})
     return as_result({
         'call': SEVERITY[worst],
         'score': score,
-        'evidence': [item for _, result in exact or winners for item in result.get('evidence', [])],
-        'inferred_from': ['ARO:' + str(subject).rsplit('_', 1)[1] for subject in classes],
+        'inferred_from': [_curie(subject) for subject in classes],
+        'evidence_by_class': {_curie(subject): [item for about, result in winners if about == subject
+                                                for item in result.get('evidence', [])] for subject in classes},
     })
+
+
+def _curie(aro_term):
+    return 'ARO:' + str(aro_term).rsplit('_', 1)[1]
 
 
 

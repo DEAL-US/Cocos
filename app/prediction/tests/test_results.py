@@ -18,6 +18,8 @@ class ResultTests(SimpleTestCase):
     def test_a_verdict_can_say_the_classes_it_was_inferred_from(self):
         self.assertEqual(as_result({'call': 'possible', 'inferred_from': ['ARO:0000020']}),
                          {'call': 'possible', 'inferred_from': ['ARO:0000020']})
+        inferred = {'call': 'R', 'inferred_from': ['ARO:0000020'], 'evidence_by_class': {'ARO:0000020': [{'gene': 'blaKPC-2'}]}}
+        self.assertEqual(as_result(inferred), inferred)  # and the evidence of each class
         self.assertEqual(result_label({'call': 'possible'}), 'Possible resistance')
         self.assertEqual(result_label({'call': 'I'}), 'Susceptible, increased exposure')
 

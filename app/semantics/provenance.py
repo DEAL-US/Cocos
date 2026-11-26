@@ -194,9 +194,10 @@ def add_results(graph, task, activity):
         _add_result(graph, node, activity, term, {key: value for key, value in result.items()
                                                   if not (classes and key == 'evidence')}, antibiotic)
         for curie in classes:
-            source = result_iri(activity, curie)
+            source =result_iri(activity, curie)
             _add_result(graph, source, activity, OBO[curie.replace(':', '_')],
-                        {'call': result.get('call'), 'evidence': result.get('evidence', [])}, curie)
+                        {'call': result.get('call'), 'evidence': result.get('evidence_by_class', {}).get(curie, [])},
+                        curie)
             graph.add((node, PROV.wasDerivedFrom, source))
 
 
