@@ -8,10 +8,10 @@ from rdflib.namespace import RDF
 
 from conversion.tests.test_flows import ConversionFlowMixin, bakta_json
 from core.testing import FakeBioService
-from semantics.namespaces import AMRF, COCOS, DQV, EDAM, SCHEMA, SD, VOID
+from semantics.namespaces import AMRF, COCOS, DQV, EDAM, FORMATS, SCHEMA, SD, VOID
 from semantics.registry.description import REGISTRY, SPARQL_ENDPOINT
 from semantics.registry.graph import registry_graph
-from semantics.views import RESULT_FORMATS
+from semantics.views import RDF_FORMATS, RESULT_FORMATS
 
 MODEL = COCOS['model/base_bakta_50']
 
@@ -110,6 +110,62 @@ class ResourcePagesTests(TestCase):
         self.assertEqual(self.client.get('/amrf/noSuchTerm').status_code, 404)
 
 
+class ContentNegotiationTests(TestCase):
+    """Each IRI gives HTML to browsers and the RDF format a client prefers (Accept, with its q values)."""
+
+    RDF = {'text/turtle': 'turtle', 'application/ld+json': 'json-ld',
+           'application/rdf+xml': 'xml', 'application/n-triples': 'nt'}
+
+    def get(self, path='/model/base_bakta_50', accept=None, **params):
+        return self.client.get(path, params, **({'HTTP_ACCEPT': accept} if accept else {}))
+
+    def test_every_rdf_format_by_its_media_type(self):
+        for media_type, rdflib_format in self.RDF.items():
+            with self.subTest(media_type):
+                response = self.get(accept=media_type)
+                self.assertEqual(response['Content-Type'], f'{media_type}; charset=utf-8')
+                self.assertIn((MODEL, RDF.type, None), Graph().parse(data=response.content, format=rdflib_format))
+
+    def test_every_format_by_name_in_the_url(self):
+        for name, media_type in (('ttl', 'text/turtle'), ('jsonld', 'application/ld+json'), ('rdf', 'application/rdf+xml'),
+                                 ('nt', 'application/n-triples'), ('html', 'text/html')):
+            with self.subTest(name):
+                self.assertTrue(self.get(format=name)['Content-Type'].startswith(media_type))
+
+    def test_the_preferred_format_wins(self):
+        self.assertTrue(self.get(accept='text/turtle;q=0.1, application/ld+json')['Content-Type'].startswith('application/ld+json'))
+        self.assertTrue(self.get(accept='text/html;q=0, application/rdf+xml;q=0.5')['Content-Type'].startswith('application/rdf+xml'))
+        # what an OWL tool such as Protege asks for: RDF/XML first
+        owl_tool = 'application/rdf+xml, application/xml;q=0.7, text/plain;q=0.1, */*;q=0.09'
+        self.assertTrue(self.get('/amrf/', accept=owl_tool)['Content-Type'].startswith('application/rdf+xml'))
+
+    def test_browsers_and_clients_that_ask_for_nothing_we_offer_get_the_default(self):
+        browser = 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8'
+        self.assertTrue(self.get(accept=browser)['Content-Type'].startswith('text/html'))
+        self.assertTrue(self.get(accept='application/pdf')['Content-Type'].startswith('text/html'))
+        self.assertTrue(self.get('/.well-known/void', accept='*/*')['Content-Type'].startswith('text/turtle'))
+
+    def test_responses_say_they_depend_on_accept(self):
+        for path in ('/model/base_bakta_50', '/step/bakta_annotation', '/amrf/', '/amrf/BaktaJSON', '/amrf/shapes',
+                     '/registry/', '/.well-known/void', reverse('semantics:sparql')):
+            for accept in ('text/html', 'text/turtle'):
+                with self.subTest(path=path, accept=accept):
+                    self.assertIn('Accept', self.get(path, accept=accept).get('Vary', ''))
+
+    def test_the_results_of_construct_in_any_rdf_format(self):
+        response = self.get(reverse('semantics:sparql'), accept='application/rdf+xml',
+                            query=f'CONSTRUCT {{ ?s ?p ?o }} WHERE {{ ?s ?p ?o FILTER(?s = <{MODEL}>) }}')
+        self.assertEqual(response['Content-Type'], 'application/rdf+xml; charset=utf-8')
+        self.assertIn((MODEL, RDF.type, None), Graph().parse(data=response.content, format='xml'))
+        description = Graph().parse(data=self.get(reverse('semantics:sparql'), accept='text/turtle').content, format='turtle')
+        self.assertLessEqual({FORMATS.RDF_XML, FORMATS['N-Triples']}, set(description.objects(None, SD.resultFormat)))
+
+    def test_the_void_description_lists_every_rdf_format(self):
+        void = Graph().parse(data=self.get('/.well-known/void', accept='text/turtle').content, format='turtle')
+        self.assertLessEqual({FORMATS.Turtle, FORMATS['JSON-LD'], FORMATS.RDF_XML, FORMATS['N-Triples']},
+                             set(void.objects(REGISTRY, VOID.feature)))
+
+
 class SparqlEndpointTests(ConversionFlowMixin, TestCase):
     """A public, read-only SPARQL endpoint over the registry only."""
 
@@ -146,7 +202,7 @@ class SparqlEndpointTests(ConversionFlowMixin, TestCase):
         description = Graph().parse(data=response.content, format='turtle')
         self.assertEqual(description.value(SPARQL_ENDPOINT, SD.endpoint), SPARQL_ENDPOINT)
         formats = set(description.objects(SPARQL_ENDPOINT, SD.resultFormat))
-        self.assertEqual(len(formats), len(RESULT_FORMATS) + 2)  # and Turtle and JSON-LD for graphs
+        self.assertEqual(len(formats), len(RESULT_FORMATS) + len(RDF_FORMATS))  # and every RDF format for graphs
         dataset = description.value(SPARQL_ENDPOINT, SD.defaultDataset)
         self.assertEqual(description.value(dataset, SD.defaultGraph), REGISTRY)
         self.assertIn((REGISTRY, VOID.triples, None), description)

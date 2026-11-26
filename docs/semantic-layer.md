@@ -36,7 +36,7 @@ The prediction page is built on it. It offers every sample of the user (those st
 
 ## Public Registry and SPARQL Endpoint
 
-The registry (steps, models, the AMRF vocabulary and shapes) is public; the data of the users never is. Every IRI of the registry has a page on the server, which `https://w3id.org/cocos/...` and `https://w3id.org/amrf/...` will redirect to. Browsers get HTML; RDF clients get Turtle or JSON-LD (`Accept` header, or `?format=ttl` / `?format=jsonld`):
+The registry (steps, models, the AMRF vocabulary and shapes) is public; the data of the users never is. Every IRI of the registry has a page on the server, which `https://w3id.org/cocos/...` and `https://w3id.org/amrf/...` will redirect to. Browsers get HTML; RDF clients get Turtle, JSON-LD, RDF/XML or N-Triples, the one they prefer in their `Accept` header (with its `q` values), or the one named by `?format=ttl`, `jsonld`, `rdf` or `nt`. RDF/XML is what OWL tools such as Protégé ask for, so the IRI of the vocabulary can be opened in them. Responses say `Vary: Accept`, so caches keep each format apart:
 
 | Path                           | What                                                                      |
 | ------------------------------ | ------------------------------------------------------------------------- |
@@ -61,7 +61,7 @@ The registry page draws the **data flow** of the registry (`semantics/flow.py`, 
 
 The registry describes itself as a `void:Dataset` (`https://w3id.org/cocos/registry/`, `semantics/registry/description.py`): its license (CC BY-SA 4.0, since it copies labels of EDAM), its SPARQL endpoint, where to download it, the RDF formats its IRIs give, its models as example resources, the vocabularies whose terms it uses (not those of RDF, RDFS and OWL) and how many triples, entities, classes and properties it has, counted without that description. The description is part of the registry, so it can be queried too, and it is not a step or model, so the data flows do not show it.
 
-The SPARQL endpoint follows the SPARQL 1.1 protocol (`GET ?query=...`, or `POST` as a form or as `application/sparql-query`) and allows cross-origin requests. A `GET` with no query returns its [SPARQL 1.1 Service Description](https://www.w3.org/TR/sparql11-service-description/): the query language, the result formats and its default graph, the registry, with its VoID description. `SELECT` results are JSON (default), XML or CSV, and `ASK` results JSON or XML; `CONSTRUCT` and `DESCRIBE` results are Turtle or JSON-LD. The registry is a single graph, so `GRAPH` patterns cannot be answered; these queries get a 400 with the reason. The prefixes `schema:`, `edam:`, `obo:`, `bsc:`, `amrf:` and `rdfs:` are predefined. Updates, `SERVICE` and queries longer than 10,000 characters are refused. For example, the models and the antibiotics they predict:
+The SPARQL endpoint follows the SPARQL 1.1 protocol (`GET ?query=...`, or `POST` as a form or as `application/sparql-query`) and allows cross-origin requests. A `GET` with no query returns its [SPARQL 1.1 Service Description](https://www.w3.org/TR/sparql11-service-description/): the query language, the result formats and its default graph, the registry, with its VoID description. `SELECT` results are JSON (default), XML or CSV, and `ASK` results JSON or XML; `CONSTRUCT` and `DESCRIBE` results are in any of the RDF formats above (Turtle by default). The registry is a single graph, so `GRAPH` patterns cannot be answered; these queries get a 400 with the reason. The prefixes `schema:`, `edam:`, `obo:`, `bsc:`, `amrf:` and `rdfs:` are predefined. Updates, `SERVICE` and queries longer than 10,000 characters are refused. For example, the models and the antibiotics they predict:
 
 ```bash
 curl -G http://localhost:8080/sparql --data-urlencode 'query=
@@ -77,7 +77,7 @@ Each process can be retrieved as an RDF description of the sample, for integrati
 
 ```
 GET /processes/<id>/rdf/                   Turtle
-GET /processes/<id>/rdf/?format=jsonld     JSON-LD (or send Accept: application/ld+json)
+GET /processes/<id>/rdf/?format=jsonld     JSON-LD (or send Accept: application/ld+json); also rdf, nt
 ```
 
 The sample is a `schema:Dataset` named by the URL of its process page, with the organism chosen by the user (`schema:taxonomicRange`, absent if unknown) and the data it has as `schema:DataDownload` parts: the files the user uploaded and the outputs of completed tasks. Each part is a file in the role it plays (e.g. `reads`, `assembly`, `annotation`, `genes`), described with the same EDAM data and format terms as the inputs of steps and models, and with a `schema:contentUrl` to download that file (`/processes/<id>/files/<file id>/`). A Bakta JSON appears twice: as the annotation and, once its genes are extracted, as the genes. The genes are not a file: Cocos keeps them in its database, linked to the annotation, so they are an EDAM _Gene report_ with no `schema:encodingFormat` and no download link (the AMRF shapes require a format for every other piece of data and parameter), and only inputs with no format accept them.
@@ -120,7 +120,7 @@ SELECT ?antibiotic ?model ?gene WHERE {
 
 The discovery reads the same description without the provenance (`sample_graph(..., with_provenance=False)`, the default), which it does not need.
 
-The data flow of the sample has a _Provenance data_ section to download this description, with the trust of the predictions, in Turtle or JSON-LD (`/processes/<id>/rdf/`, only for its owner). The page of each sample links to the **data flow of the sample** (`/processes/<id>/flow/`, only for its owner, built by `semantics.flow.sample_flow` from this description and the discovery): the data flow of the registry with the data the sample has (and its files), the state of the latest task of each step and model, the preparation steps the discovery would run for each model, and whether each model is ready, needs preparation or is not available (and why).
+The data flow of the sample has a _Provenance data_ section to download this description, with the trust of the predictions, in Turtle or another RDF format (`/processes/<id>/rdf/`, only for its owner). The page of each sample links to the **data flow of the sample** (`/processes/<id>/flow/`, only for its owner, built by `semantics.flow.sample_flow` from this description and the discovery): the data flow of the registry with the data the sample has (and its files), the state of the latest task of each step and model, the preparation steps the discovery would run for each model, and whether each model is ready, needs preparation or is not available (and why).
 
 ### Predictions as RO-Crates
 

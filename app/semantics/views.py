@@ -2,7 +2,7 @@
 
 The registry is public: a read-only SPARQL endpoint over it, and a page for each step, model,
 AMRF term and the shapes, so that their IRIs (https://w3id.org/cocos/..., https://w3id.org/amrf/...)
-resolve once w3id redirects them here. Browsers get HTML; RDF clients get Turtle or JSON-LD.
+resolve once w3id redirects them here. Browsers get HTML; RDF clients get Turtle, JSON-LD, RDF/XML or N-Triples.
 """
 import os
 import re
@@ -14,6 +14,7 @@ from django.http import FileResponse, Http404, HttpResponse
 from django.shortcuts import get_object_or_404, render
 from django.urls import get_script_prefix, reverse
 from django.views.decorators.csrf import csrf_exempt
+from django.views.decorators.vary import vary_on_headers
 from pyparsing import ParseException
 from rdflib import BNode, Graph, Literal, URIRef
 from rdflib.namespace import DCTERMS, RDF, RDFS
@@ -40,7 +41,13 @@ from .validation import shapes_graph
 
 JSON_LD = 'application/ld+json'
 TURTLE = 'text/turtle'
-RDF_FORMATS = {'turtle': TURTLE, 'json-ld': JSON_LD}
+RDF_FORMATS = {  # rdflib format: media type
+    'turtle': TURTLE, 'json-ld': JSON_LD, 'xml': 'application/rdf+xml', 'nt': 'application/n-triples',
+}
+FORMAT_NAMES = {  # ?format=
+    'ttl': 'turtle', 'turtle': 'turtle', 'jsonld': 'json-ld', 'json-ld': 'json-ld',
+    'rdf': 'xml', 'xml': 'xml', 'nt': 'nt', 'html': 'html',
+}
 RESULT_FORMATS = {  # SELECT and ASK results, by media type
     'application/sparql-results+json': 'json',
     'application/sparql-results+xml': 'xml',
@@ -51,17 +58,37 @@ MAX_QUERY_LENGTH = 10_000
 
 # --- Content negotiation
 
-def rdf_format(request, default='turtle'):
-    """'turtle', 'json-ld' or 'html', from ?format= or the Accept header."""
-    requested = request.GET.get('format')
-    accept = request.headers.get('Accept', '')
-    if requested in ('ttl', 'turtle') or TURTLE in accept:
-        return 'turtle'
-    if requested in ('jsonld', 'json-ld') or JSON_LD in accept:
-        return 'json-ld'
-    if requested == 'html' or (requested is None and 'text/html' in accept):
-        return 'html'
-    return default
+def rdf_format(request, default='turtle', html=True):
+    """'html' (if `html`) or the rdflib format of RDF the client wants: ?format=, or else the media
+    type it prefers in its Accept header (by q value, then by order). `default` when it names none
+    of them (or only */*)."""
+    offered = {media_type: name for name, media_type in RDF_FORMATS.items()}
+    if html:
+        offered['text/html'] = 'html'
+    requested = FORMAT_NAMES.get(request.GET.get('format', ''))
+    if requested in offered.values():
+        return requested
+    best, best_q = default, 0.0
+    for media_type, q in _accepted(request.headers.get('Accept', '')):
+        if media_type in offered and q > best_q:
+            best, best_q = offered[media_type], q
+    return best
+
+
+def _accepted(header):
+    """(media type, q) of each media type of an Accept header, in its order."""
+    for part in header.split(','):
+        media_type, *params = (piece.strip() for piece in part.split(';'))
+        q = 1.0
+        for param in params:
+            name, _, value = param.partition('=')
+            if name.strip() == 'q':
+                try:
+                    q = float(value)
+                except ValueError:
+                    q = 0.0
+        if media_type:
+            yield media_type.lower(), q
 
 
 def rdf_response(graph, rdf_format):
@@ -72,14 +99,14 @@ def rdf_response(graph, rdf_format):
 
 # --- The sample, for its owner
 
+@vary_on_headers('Accept')
 @login_required
 def process_rdf_view(request, process_id):
     """The RDF description of a process of the user, with its provenance and the trust of its
-    predictions: Turtle, or JSON-LD if the client asks for it."""
+    predictions: Turtle, or the RDF format the client asks for."""
     process = get_object_or_404(ProcessGroup, id=process_id, user=request.user)
     graph, _ = _full_description(request, process)
-    rdf = rdf_format(request)
-    return rdf_response(graph, 'turtle' if rdf == 'html' else rdf)
+    return rdf_response(graph, rdf_format(request, html=False))
 
 
 @login_required
@@ -153,6 +180,7 @@ def _latest_tasks(process):
 # --- The public registry: SPARQL endpoint
 
 @csrf_exempt
+@vary_on_headers('Accept')
 def sparql_view(request):
     """Read-only SPARQL endpoint over the registry (SPARQL 1.1 protocol: GET ?query= or POST).
 
@@ -193,7 +221,7 @@ def sparql_view(request):
         graph = bind_prefixes(Graph()) + result.graph
     except Exception as error:  # rdflib raises plain Exceptions for these
         return _error(f'The endpoint cannot answer this query: {error}')
-    return rdf_response(graph, 'json-ld' if JSON_LD in accept else 'turtle')
+    return rdf_response(graph, rdf_format(request, html=False))
 
 
 def _service_description(request):
@@ -229,6 +257,7 @@ def _error(message):
 
 # --- The public registry: one page per resource
 
+@vary_on_headers('Accept')
 def registry_view(request):
     """The whole registry: an index of its steps and models, or all of it as RDF."""
     graph = registry_graph()
@@ -252,6 +281,7 @@ def registry_view(request):
     })
 
 
+@vary_on_headers('Accept')
 def void_view(request):
     """The VoID description of the registry, where VoID clients look for it (/.well-known/void).
     Turtle unless a browser asks for HTML."""
@@ -265,10 +295,12 @@ def registry_dump_view(request):
     return response
 
 
+@vary_on_headers('Accept')
 def step_view(request, key):
     return _resource(request, registry_graph(), COCOS[f'step/{key}'], flow_node=tool_node_id(key, is_model=False))
 
 
+@vary_on_headers('Accept')
 def model_view(request, name):
     return _resource(request, registry_graph(), COCOS[f'model/{name}'], flow_node=tool_node_id(name, is_model=True),
                      is_model=True)
@@ -278,6 +310,7 @@ def model_view(request, name):
 MODEL_SECTIONS = ('dqv:hasQualityMeasurement', 'schema:hasPart', 'prov:wasDerivedFrom')
 
 
+@vary_on_headers('Accept')
 def vocabulary_view(request):
     """The AMRF vocabulary: its header and every term."""
     vocabulary = load_vocabulary()
@@ -293,10 +326,12 @@ def vocabulary_view(request):
     })
 
 
+@vary_on_headers('Accept')
 def vocabulary_term_view(request, term):
     return _resource(request, load_vocabulary(), AMRF[term])
 
 
+@vary_on_headers('Accept')
 def shapes_view(request):
     """The AMRF SHACL shapes: the Turtle, also in the browser."""
     rdf = rdf_format(request, default='html')

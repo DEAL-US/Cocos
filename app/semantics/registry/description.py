@@ -18,7 +18,7 @@ REGISTRY_LICENSE = URIRef('https://creativecommons.org/licenses/by-sa/4.0/')
 PUBLISHER = URIRef('https://deal.us.es')
 # What the endpoint answers: SELECT and ASK results, and the graphs of CONSTRUCT and DESCRIBE.
 RESULT_FORMATS = (FORMATS.SPARQL_Results_JSON, FORMATS.SPARQL_Results_XML, FORMATS.SPARQL_Results_CSV,
-                  FORMATS.Turtle, FORMATS['JSON-LD'])
+                  FORMATS.Turtle, FORMATS['JSON-LD'], FORMATS.RDF_XML, FORMATS['N-Triples'])
 NOT_LISTED = (COCOS, RDF, RDFS, OWL, XSD)  # as vocabularies of the registry
 
 
@@ -36,7 +36,7 @@ def dataset_description(registry):
     graph.add((REGISTRY, VOID.sparqlEndpoint, SPARQL_ENDPOINT))
     graph.add((REGISTRY, VOID.dataDump, REGISTRY_DUMP))
     graph.add((REGISTRY, VOID.uriSpace, Literal(str(COCOS))))
-    for rdf_format in (FORMATS.Turtle, FORMATS['JSON-LD']):  # what its IRIs give RDF clients
+    for rdf_format in (FORMATS.Turtle, FORMATS['JSON-LD'], FORMATS.RDF_XML, FORMATS['N-Triples']):  # what its IRIs give RDF clients
         graph.add((REGISTRY, VOID.feature, rdf_format))
     for model in sorted(registry.subjects(RDF.type, SCHEMA.SoftwareApplication)):
         if str(model).startswith(str(COCOS['model/'])):
