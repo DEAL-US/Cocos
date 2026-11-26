@@ -149,7 +149,8 @@ SELECT ?tool ?label ?name ?databaseLabel WHERE {
 DECLARED_WEIGHTS = """
 SELECT ?sha256 WHERE {
     ?model schema:hasPart ?file . ?file schema:sha256 ?sha256 .
-    { ?file obo:IAO_0000136 ?antibiotic } UNION { FILTER NOT EXISTS { ?file obo:IAO_0000136 ?any } }
+    OPTIONAL { ?file obo:IAO_0000136 ?about }
+    FILTER (!BOUND(?about) || ?about = ?antibiotic)
 }"""
 
 USED_WEIGHTS = 'SELECT ?sha256 WHERE { ?prediction prov:used ?weights . ?weights a prov:Entity ; schema:sha256 ?sha256 }'

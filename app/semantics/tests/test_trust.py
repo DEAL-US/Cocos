@@ -12,10 +12,10 @@ from core.models import TaskInput, TaskOutput, TaskStatus
 from core.testing import FakeBioService
 from prediction.models import PredictionRun, PredictionTask
 from semantics.checks import check_trust_rules
-from semantics.namespaces import COCOS, DQV, OA, OBO, SCHEMA
+from semantics.namespaces import COCOS, DQV, OA, OBO, PREFIXES, SCHEMA
 from semantics.registry.graph import registry_graph
 from semantics.sample import sample_graph
-from semantics.trust import RULES, RulesError, antibiotic_iri, assess, check_rules, evidence, load_rules
+from semantics.trust import DECLARED_WEIGHTS, RULES, RulesError, antibiotic_iri, assess, check_rules, evidence, load_rules
 
 
 class TrustRulesFileTests(SimpleTestCase):
@@ -240,3 +240,31 @@ class VerdictRulesTests(SimpleTestCase):
 
     def test_a_probability_has_neither(self):
         self.assertEqual(self.trust({'score': 0.8}), {})
+
+
+class DeclaredWeightsTests(SimpleTestCase):
+    """The weights a model declares for an antibiotic: those about it and those about none (shared)."""
+
+    MODEL = URIRef('https://w3id.org/cocos/model/example')
+
+    def setUp(self):
+        self.graph = Graph()
+        for name, about in (('amikacin', OBO.ARO_0000013), ('meropenem', OBO.ARO_0000073), ('shared', None)):
+            weights = URIRef(f'{self.MODEL}#weights-{name}')
+            self.graph.add((self.MODEL, SCHEMA.hasPart, weights))
+            self.graph.add((weights, SCHEMA.sha256, Literal(name)))
+            if about is not None:
+                self.graph.add((weights, OBO.IAO_0000136, about))
+
+    def declared(self, query_text, **bindings):
+        return {str(row.sha256) for row in self.graph.query(query_text, initNs=PREFIXES, initBindings=bindings)}
+
+    def test_those_of_the_antibiotic_and_the_shared_ones(self):
+        self.assertEqual(self.declared(DECLARED_WEIGHTS, model=self.MODEL, antibiotic=OBO.ARO_0000013),
+                         {'amikacin', 'shared'})
+
+    def test_also_under_standard_sparql_semantics(self):
+        """With the model and antibiotic given in the query (VALUES), as a SPARQL endpoint would get them."""
+        values = f'VALUES (?model ?antibiotic) {{ (<{self.MODEL}> <{OBO.ARO_0000013}>) }}'
+        self.assertEqual(self.declared(DECLARED_WEIGHTS.replace('WHERE {', 'WHERE {\n    ' + values, 1)),
+                         {'amikacin', 'shared'})
