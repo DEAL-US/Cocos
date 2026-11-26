@@ -204,7 +204,7 @@ class TrustTests(ConversionFlowMixin, TestCase):
         self.assertEqual(graph.value(annotation, OA.motivatedBy), DQV.qualityAssessment)
         self.assertEqual(graph.value(annotation, OBO.IAO_0000136), AMIKACIN)
         self.assertNotIn(OA.bodyValue, set(graph.predicates(annotation)))  # not with oa:hasBody (Web Annotation)
-        [level] = [body for body in graph.objects(annotation, OA.hasBody) if graph.value(body, OA.purpose) == OA.assessing]
+        [level] = [body for body in graph.objects(annotation, OA.hasBody) if graph.value(body, OA.hasPurpose) == OA.assessing]
         self.assertEqual(graph.value(level, RDF.value), Literal('With reservations', lang='en'))
         bodies = {str(graph.value(body, DCTERMS.identifier)): body for body in graph.objects(annotation, OA.hasBody)
                   if graph.value(body, DCTERMS.identifier) is not None}

@@ -340,7 +340,7 @@ CHECKS = {
 def add_trust(graph, activity, model_name, antibiotic, term, trust):
     """Add to `graph` the trust of the prediction of `antibiotic` (ARO `term`, or None) by
     `model_name` in `activity`: a dqv:QualityAnnotation of its result (or of the activity, if the
-    graph has no result of it) whose bodies are the level (an oa:TextualBody with oa:purpose oa:assessing; oa:bodyValue
+    graph has no result of it) whose bodies are the level (an oa:TextualBody with oa:hasPurpose oa:assessing; oa:bodyValue
     cannot be used together with oa:hasBody) and each piece of evidence (an oa:TextualBody with
     its rule and judgement)."""
     annotation = URIRef(f'{activity}-trust-{_slug(antibiotic)}')
@@ -355,7 +355,7 @@ def add_trust(graph, activity, model_name, antibiotic, term, trust):
     graph.add((annotation, OA.hasBody, level))
     graph.add((level, RDF.type, OA.TextualBody))
     graph.add((level, RDF.value, Literal(trust['level'], lang='en')))
-    graph.add((level, OA.purpose, OA.assessing))
+    graph.add((level, OA.hasPurpose, OA.assessing))
     for item in trust['evidence']:
         body = BNode()
         graph.add((annotation, OA.hasBody, body))
