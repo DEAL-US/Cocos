@@ -1,9 +1,9 @@
 from django.test import SimpleTestCase
 from rdflib import Literal
-from rdflib.namespace import RDFS, SKOS
+from rdflib.namespace import OWL, RDF, RDFS, SKOS
 
 from semantics.registry.descriptors import load_descriptor, model_descriptor_path, model_iri
-from semantics.namespaces import AMRF, OBO, SCHEMA
+from semantics.namespaces import AMRF, EDAM, OBO, SCHEMA
 from semantics.registry.graph import build_registry_graph
 from semantics.registry.vocabulary import load_vocabulary
 from semantics.validation import validate, violations
@@ -73,3 +73,13 @@ class VocabularyTests(SimpleTestCase):
         self.assertIsNone(self.vocabulary.value(AMRF.predictsResistanceTo, RDFS.range))
         note = str(self.vocabulary.value(AMRF.predictsResistanceTo, SKOS.scopeNote))
         self.assertIn('ARO_1000003', note)
+
+    def test_the_reused_terms_it_extends_say_what_they_are(self):
+        """So that tools that read only this file (e.g. OOPS!) know that they are a class or a property."""
+        extended = {parent for predicate in (RDFS.subClassOf, RDFS.subPropertyOf)
+                    for parent in self.vocabulary.objects(None, predicate) if not str(parent).startswith(str(AMRF))}
+        self.assertEqual(extended, {EDAM.format_3464, OBO.IAO_0000136})
+        self.assertIn((EDAM.format_3464, RDF.type, OWL.Class), self.vocabulary)
+        self.assertIn((OBO.IAO_0000136, RDF.type, OWL.ObjectProperty), self.vocabulary)
+        for term in extended:
+            self.assertIsNotNone(self.vocabulary.value(term, RDFS.label), term)

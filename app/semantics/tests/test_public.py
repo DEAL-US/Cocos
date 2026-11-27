@@ -68,6 +68,8 @@ class ResourcePagesTests(TestCase):
         self.assertIn((COCOS['step/bakta_annotation'], RDF.type, SCHEMA.SoftwareApplication), step)
 
         self.assertContains(self.client.get('/amrf/', HTTP_ACCEPT='text/html'), 'predicts resistance to')
+        page = self.client.get('/amrf/', HTTP_ACCEPT='text/html')
+        self.assertTrue(all(subject['iri'].startswith(str(AMRF)) for subject in page.context['subjects']))  # only its own terms
         term = Graph().parse(data=self.client.get('/amrf/BaktaJSON?format=jsonld').content, format='json-ld')
         self.assertIn((AMRF.BaktaJSON, RDF.type, URIRef('http://www.w3.org/2002/07/owl#Class')), term)
         shapes = Graph().parse(data=self.client.get('/amrf/shapes?format=ttl').content, format='turtle')

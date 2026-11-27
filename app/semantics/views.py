@@ -317,7 +317,9 @@ def vocabulary_view(request):
     rdf = rdf_format(request, default='html')
     if rdf != 'html':
         return rdf_response(vocabulary, rdf)
-    terms = sorted(set(vocabulary.subjects()) - {URIRef(str(AMRF))}, key=str)
+    # Its own terms: it also declares the reused terms they extend (IAO, EDAM), which are not shown
+    terms = sorted((subject for subject in set(vocabulary.subjects()) - {URIRef(str(AMRF))}
+                    if str(subject).startswith(str(AMRF))), key=str)
     return render(request, 'semantics/resource.html', {
         'title': 'AMRF: AntiMicrobial Resistance Framework vocabulary',
         'iri': str(AMRF),
