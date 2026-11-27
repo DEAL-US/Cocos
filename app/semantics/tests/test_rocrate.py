@@ -77,6 +77,18 @@ class PredictionCrateTests(ConversionFlowMixin, TestCase):
         self.assertEqual(actions[2]['object'], [{'@id': genes}])
         self.assertEqual(entities[actions[4]['result'][0]['@id']]['@type'], 'File')
 
+    def test_a_tool_whose_version_the_service_did_not_report_is_still_an_instrument(self):
+        assembly = self.process_tasks(self.process).first()
+        assembly.software = [{key: value for key, value in entry.items() if not (entry['name'] == 'Raven' and key == 'version')}
+                             for entry in assembly.software]
+        assembly.save(update_fields=['software'])
+
+        _, _, entities = self.crate()
+        action = entities[entities['./']['mentions'][0]['@id']]
+        software = {entities[item['@id']]['name']: entities[item['@id']] for item in action['instrument']}
+        self.assertIn('Raven', software)
+        self.assertNotIn('softwareVersion', software['Raven'])
+
     def test_the_crate_follows_ro_crate_and_the_process_run_crate_profile(self):
         _, content, _ = self.crate()
         with tempfile.TemporaryDirectory() as folder:

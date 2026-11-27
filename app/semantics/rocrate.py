@@ -58,7 +58,8 @@ SELECT ?name ?status ?start ?end ?error WHERE {
 SOFTWARE = """
 SELECT ?agent ?name ?version ?url WHERE {
     ?activity prov:wasAssociatedWith ?agent .
-    ?agent a prov:SoftwareAgent ; schema:name ?name ; schema:softwareVersion ?version .
+    ?agent a prov:SoftwareAgent ; schema:name ?name .
+    OPTIONAL { ?agent schema:softwareVersion ?version }
     OPTIONAL { ?agent prov:specializationOf ?url }
 }"""
 
@@ -197,7 +198,9 @@ def _matrix_action(crate, run, tasks):
 def _software(crate, row):
     """A SoftwareApplication, with its version and its page (e.g. in bio.tools)."""
     entity_id = _local(crate, row.agent)
-    entity = {'@id': entity_id, '@type': 'SoftwareApplication', 'name': str(row.name), 'softwareVersion': str(row.version)}
+    entity = {'@id': entity_id, '@type': 'SoftwareApplication', 'name': str(row.name)}
+    if row.version is not None:  # not every service reports it
+        entity['softwareVersion'] = str(row.version)
     if row.url is not None:
         entity['url'] = str(row.url)
     crate['entities'].setdefault(entity_id, entity)

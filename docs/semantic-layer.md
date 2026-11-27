@@ -104,7 +104,8 @@ For example, with SPARQL over the description of a sample: which software produc
 SELECT ?step ?software ?version WHERE {
   ?genes schema:name "genes" ; prov:wasGeneratedBy/(prov:used/prov:wasGeneratedBy)* ?activity .
   ?activity schema:name ?step ; prov:wasAssociatedWith ?agent .
-  ?agent a prov:SoftwareAgent ; schema:name ?software ; schema:softwareVersion ?version .
+  ?agent a prov:SoftwareAgent ; schema:name ?software .
+  OPTIONAL { ?agent schema:softwareVersion ?version }  # not every service reports it
 }
 ```
 
