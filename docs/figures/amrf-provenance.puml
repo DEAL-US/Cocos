@@ -27,7 +27,7 @@ class "p-plan:Plan" as Plan #E6DAF2
 class "p-plan:Step" as Step #E6DAF2
 
 ' --- what was run, on what, by whom (PROV-O)
-class "prov:Activity" as Act <<a task: a step or a model run>> #E6DAF2 {
+class "prov:Activity, schema:Action" as Act <<a task: a step or a model run>> #E6DAF2 {
   schema:name [1]
   schema:actionStatus [1] : Potential | Active | Completed | FailedActionStatus
   prov:startedAtTime : xsd:dateTime [0..1]

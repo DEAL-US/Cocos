@@ -41,6 +41,7 @@ class ProvenanceTests(ConversionFlowMixin, TestCase):
 
         for activity in (assembly, extraction):
             self.assertIn((activity, RDF.type, PROV.Activity), graph)
+            self.assertIn((activity, RDF.type, SCHEMA.Action), graph)  # what schema:actionStatus and schema:error are about
             self.assertEqual(graph.value(activity, SCHEMA.actionStatus), SCHEMA.CompletedActionStatus)
             self.assertIsNotNone(graph.value(activity, PROV.startedAtTime))
             self.assertIsNotNone(graph.value(activity, PROV.endedAtTime))

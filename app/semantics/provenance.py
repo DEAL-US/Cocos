@@ -1,7 +1,7 @@
 """Provenance of a sample (PROV-O): what was done with its data, when, and by what.
 
 It is added to the RDF description of the sample (semantics.sample). Each task of the process is a
-prov:Activity: its status (schema:actionStatus, also for tasks that failed or have not run yet,
+prov:Activity (and a schema:Action, since it has a schema:actionStatus): its status (schema:actionStatus, also for tasks that failed or have not run yet,
 with the error of those that failed, schema:error), when it started and ended, the data of the
 sample it used and generated, and the step or model of the registry it ran. The user is a single anonymous prov:Person per sample: the provenance says
 that a user of this Cocos instance uploaded the files and asked for the steps, not who.
@@ -75,6 +75,7 @@ def add_provenance(graph, process, sample, entries):
             continue  # e.g. a prediction with a model that is no longer registered
         activity = task_iri(sample, task)
         graph.add((activity, RDF.type, PROV.Activity))
+        graph.add((activity, RDF.type, SCHEMA.Action))  # it has a schema:actionStatus (and maybe a schema:error)
         graph.add((activity, SCHEMA.name, Literal(step.label)))
         graph.add((activity, SCHEMA.actionStatus, ACTION_STATUSES[task.status]))
         graph.add((activity, PROV.wasAssociatedWith, user))
