@@ -8,8 +8,6 @@
 @prefix rdfs:       <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix schema:     <https://schema.org/> .
 
-# TODO: add schema:citation once the paper describing the models is accepted.
-
 <https://w3id.org/cocos/model/base_bakta_90>
     a schema:SoftwareApplication ;
     dcterms:conformsTo <https://bioschemas.org/profiles/ComputationalTool/1.0-RELEASE> ;
@@ -19,6 +17,7 @@
     schema:url <https://github.com/DEAL-US/Cocos/tree/main/app/ai_models/base_bakta_90> ;
     schema:softwareVersion "1.0.0" ;
     schema:author <https://orcid.org/0000-0003-1685-3270> ;
+    schema:citation <https://doi.org/10.1093/bioadv/vbag354> ;
     schema:featureList edam:operation_3482 ;
     schema:isBasedOn <https://www.ebi.ac.uk/biostudies/studies/S-BSST2698> ;
     bsc:input <https://w3id.org/cocos/model/base_bakta_90#genes> ;

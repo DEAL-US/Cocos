@@ -22,7 +22,9 @@ class RegistryValidationTests(SimpleTestCase):
         self.assertEqual([str(problem) for problem in violations(validate(build_registry_graph(include_terms=False)))], [])
 
     def test_missing_recommended_properties_are_only_warnings(self):
-        self.assertIn((str(MODEL), 'schema:license', 'Warning'), problems_of(load_descriptor(model_descriptor_path('base_bakta_50'))))
+        problems = problems_of(load_descriptor(model_descriptor_path('base_bakta_50')))
+        self.assertIn((str(MODEL), 'schema:license', 'Warning'), problems)
+        self.assertNotIn((str(MODEL), 'schema:citation', 'Warning'), problems)  # its paper is out
 
 
 class ShapesCatchMistakesTests(SimpleTestCase):
