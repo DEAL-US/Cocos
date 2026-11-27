@@ -4,13 +4,14 @@ from django.test import TestCase
 from django.urls import reverse, set_script_prefix
 from rdflib import Graph, Literal, URIRef
 from rdflib.compare import isomorphic
-from rdflib.namespace import RDF
+from rdflib.namespace import OWL, RDF
 
 from conversion.tests.test_flows import ConversionFlowMixin, bakta_json
 from core.testing import FakeBioService
 from semantics.namespaces import AMRF, COCOS, DQV, EDAM, FORMATS, SCHEMA, SD, VOID
 from semantics.registry.description import REGISTRY, SPARQL_ENDPOINT
 from semantics.registry.graph import registry_graph
+from semantics.registry.vocabulary import load_vocabulary
 from semantics.views import RDF_FORMATS, RESULT_FORMATS
 
 MODEL = COCOS['model/base_bakta_50']
@@ -36,10 +37,12 @@ class ResourcePagesTests(TestCase):
         self.assertContains(response, 'href="/cocos/model/base_bakta_50#genes"')
 
     def test_version_iris_of_the_vocabulary_are_not_pages_of_this_server(self):
+        version = str(load_vocabulary().value(AMRF[''], OWL.versionIRI))
+
         response = self.client.get('/amrf/', HTTP_ACCEPT='text/html')
 
-        self.assertContains(response, 'href="https://w3id.org/amrf/0.1.0"')
-        self.assertNotContains(response, 'href="/amrf/0.1.0"')
+        self.assertContains(response, f'href="{version}"')
+        self.assertNotContains(response, f'href="/amrf/{version.removeprefix(str(AMRF))}"')
 
     def test_the_page_of_a_model_says_how_it_was_built_how_well_it_works_and_its_data(self):
         response = self.client.get('/model/base_bakta_50', HTTP_ACCEPT='text/html')
