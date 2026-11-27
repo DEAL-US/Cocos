@@ -1,10 +1,11 @@
 from django.test import SimpleTestCase
 from rdflib import Literal
-from rdflib.namespace import RDFS
+from rdflib.namespace import RDFS, SKOS
 
 from semantics.registry.descriptors import load_descriptor, model_descriptor_path, model_iri
 from semantics.namespaces import AMRF, OBO, SCHEMA
 from semantics.registry.graph import build_registry_graph
+from semantics.registry.vocabulary import load_vocabulary
 from semantics.validation import validate, violations
 
 MODEL = model_iri('base_bakta_50')
@@ -58,3 +59,17 @@ class ShapesCatchMistakesTests(SimpleTestCase):
         self.graph.add((AMRF.newTerm, RDFS.comment, Literal('A term nobody justified.')))
         self.graph.add((AMRF.newTerm, RDFS.isDefinedBy, AMRF['']))
         self.assertViolation(AMRF.newTerm, 'skos:editorialNote')
+
+
+class VocabularyTests(SimpleTestCase):
+    """What the AMRF vocabulary itself says about its terms."""
+
+    def setUp(self):
+        self.vocabulary = load_vocabulary()
+
+    def test_the_antibiotics_a_model_predicts_are_aro_classes_not_instances(self):
+        """An rdfs:range would make each antibiotic an instance of 'antibiotic molecule'; the shapes
+        check instead that it is a subclass of it, and a scope note says so."""
+        self.assertIsNone(self.vocabulary.value(AMRF.predictsResistanceTo, RDFS.range))
+        note = str(self.vocabulary.value(AMRF.predictsResistanceTo, SKOS.scopeNote))
+        self.assertIn('ARO_1000003', note)
