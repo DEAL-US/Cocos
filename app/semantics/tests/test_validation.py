@@ -1,12 +1,12 @@
 from django.test import SimpleTestCase
-from rdflib import Literal
+from rdflib import Literal, URIRef
 from rdflib.namespace import OWL, RDF, RDFS, SKOS
 
 from semantics.registry.descriptors import load_descriptor, model_descriptor_path, model_iri
 from semantics.namespaces import AMRF, EDAM, OBO, SCHEMA
 from semantics.registry.graph import build_registry_graph
 from semantics.registry.vocabulary import load_vocabulary
-from semantics.validation import validate, violations
+from semantics.validation import shapes_graph, validate, violations
 
 MODEL = model_iri('base_bakta_50')
 GENES = f'{MODEL}#genes'
@@ -83,3 +83,9 @@ class VocabularyTests(SimpleTestCase):
         self.assertIn((OBO.IAO_0000136, RDF.type, OWL.ObjectProperty), self.vocabulary)
         for term in extended:
             self.assertIsNotNone(self.vocabulary.value(term, RDFS.label), term)
+
+    def test_the_shapes_are_an_ontology_with_the_iri_they_are_served_at(self):
+        """https://w3id.org/amrf/shapes, not amrfsh: (…/shapes#), which only names each shape."""
+        shapes = shapes_graph()
+        self.assertEqual(set(shapes.subjects(RDF.type, OWL.Ontology)), {URIRef(f'{AMRF}shapes')})
+        self.assertIsNotNone(shapes.value(URIRef(f'{AMRF}shapes'), OWL.versionInfo))
