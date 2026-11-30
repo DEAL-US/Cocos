@@ -17,6 +17,7 @@ from core.testing import BAKTA_JSON, FakeBioService, FlowTestMixin
 from prediction.models import PredictionRun
 from prediction.adapters.registry import MODEL_ANTIBIOTICS, get_model_endpoint
 from conversion.tests.test_flows import ConversionFlowMixin
+from prediction.results import CALLS
 from prediction.testing import FAKE_MODEL_VERSION, register_fake_models
 
 
@@ -208,15 +209,22 @@ class PredictionFlowTests(FlowTestMixin, TestCase):
         if not real_models:
             self.skipTest('No real models with weights are registered in this environment')
 
+        # K. pneumoniae: the demonstration model of Klebsiella runs too, and the others are for Bacteria
+        self.process.organism = 'NCBITaxon:573'
+        self.process.save(update_fields=['organism'])
+
         for name, antibiotics in real_models.items():
             with self.subTest(model=name):
                 run_id = self.predict([name], [antibiotics[0]]).json()['run_id']
 
                 [prediction] = [p for p in self.predictions_on_status_page() if p['id'] == run_id]
                 self.assertEqual(prediction['status'], TaskStatus.COMPLETED)
-                value = prediction['matrix']['data'][0][0]['score']
-                self.assertIsInstance(value, float)
-                self.assertTrue(0 <= value <= 1)
+                cell = prediction['matrix']['data'][0][0]
+                if 'score' in cell:  # a model that gives a probability
+                    self.assertIsInstance(cell['score'], float)
+                    self.assertTrue(0 <= cell['score'] <= 1)
+                else:  # a rule-based model gives a call (e.g. R) instead
+                    self.assertIn(cell['call'], CALLS)
 
 
 class PredictionWithPreparationTests(ConversionFlowMixin, TestCase):
