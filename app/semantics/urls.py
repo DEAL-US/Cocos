@@ -17,5 +17,6 @@ urlpatterns = [
     path('model/<str:name>', views.model_view, name='model'),
     path('amrf/', views.vocabulary_view, name='vocabulary'),
     path('amrf/shapes', views.shapes_view, name='shapes'),
+    path('amrf/shapes/<str:version>', views.shapes_version_view, name='shapes_version'),
     path('amrf/<str:term>', views.vocabulary_term_view, name='vocabulary_term'),
 ]

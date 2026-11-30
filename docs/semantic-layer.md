@@ -42,8 +42,8 @@ The registry (steps, models, the AMRF vocabulary and shapes) is public; the data
 | ------------------------------ | ------------------------------------------------------------------------- |
 | `/registry/`                   | every step and model, and their data flow (and the whole registry as RDF) |
 | `/model/<name>`, `/step/<key>` | one model or step, with its inputs and outputs                            |
-| `/amrf/`, `/amrf/<term>`       | the AMRF vocabulary and its terms                                         |
-| `/amrf/shapes`                 | the AMRF SHACL shapes                                                     |
+| `/amrf/`, `/amrf/<term>`       | the AMRF vocabulary and its terms; `/amrf/<version>` for the current version |
+| `/amrf/shapes`                 | the AMRF SHACL shapes; `/amrf/shapes/<version>` for the current version   |
 | `/sparql`                      | read-only SPARQL endpoint over the registry                               |
 | `/.well-known/void`            | the [VoID](https://www.w3.org/TR/void/) description of the registry (Turtle by default) |
 | `/registry.ttl`                | the whole registry as a Turtle file (its `void:dataDump`)                 |

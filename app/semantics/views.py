@@ -17,7 +17,7 @@ from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.vary import vary_on_headers
 from pyparsing import ParseException
 from rdflib import BNode, Graph, Literal, URIRef
-from rdflib.namespace import DCTERMS, RDF, RDFS
+from rdflib.namespace import DCTERMS, OWL, RDF, RDFS
 from rdflib.plugins.sparql import prepareQuery
 from rdflib.plugins.sparql.parserutils import CompValue
 
@@ -330,7 +330,20 @@ def vocabulary_view(request):
 
 @vary_on_headers('Accept')
 def vocabulary_term_view(request, term):
-    return _resource(request, load_vocabulary(), AMRF[term])
+    """An AMRF term, or the vocabulary itself under the IRI of its current version (amrf:0.2.0)."""
+    vocabulary = load_vocabulary()
+    if term == str(vocabulary.value(AMRF[''], OWL.versionInfo)):
+        return vocabulary_view(request)
+    return _resource(request, vocabulary, AMRF[term])
+
+
+@vary_on_headers('Accept')
+def shapes_version_view(request, version):
+    """The shapes under the IRI of their current version (https://w3id.org/amrf/shapes/0.2.0). w3id
+    sends older versions to their archive."""
+    if version != str(shapes_graph().value(AMRF['shapes'], OWL.versionInfo)):
+        raise Http404('This server only has the current version of the AMRF shapes.')
+    return shapes_view(request)
 
 
 @vary_on_headers('Accept')
@@ -414,7 +427,7 @@ def _value(graph, value):
 def local_url(iri):
     """The page of this server for a registry IRI (what w3id will redirect to), under the path the
     server is deployed at, or the IRI itself. Version IRIs of the vocabulary (e.g. amrf:0.1.0) stay
-    as they are: w3id redirects them to the archived release, not to this server."""
+    as they are: w3id sends the current version to this server and older ones to their archive."""
     iri = str(iri)
     for namespace, path in ((str(COCOS), ''), (str(AMRF), 'amrf/')):
         if iri.startswith(namespace):

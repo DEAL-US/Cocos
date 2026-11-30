@@ -12,6 +12,7 @@ from semantics.namespaces import AMRF, COCOS, DQV, EDAM, FORMATS, SCHEMA, SD, VO
 from semantics.registry.description import REGISTRY, SPARQL_ENDPOINT
 from semantics.registry.graph import registry_graph
 from semantics.registry.vocabulary import load_vocabulary
+from semantics.validation import shapes_graph
 from semantics.views import RDF_FORMATS, RESULT_FORMATS
 
 MODEL = COCOS['model/base_bakta_50']
@@ -36,13 +37,35 @@ class ResourcePagesTests(TestCase):
 
         self.assertContains(response, 'href="/cocos/model/base_bakta_50#genes"')
 
-    def test_version_iris_of_the_vocabulary_are_not_pages_of_this_server(self):
+    def test_version_iris_of_the_vocabulary_are_linked_through_w3id(self):
+        """w3id decides where each version is: the current one here, older ones in their archive."""
         version = str(load_vocabulary().value(AMRF[''], OWL.versionIRI))
 
         response = self.client.get('/amrf/', HTTP_ACCEPT='text/html')
 
         self.assertContains(response, f'href="{version}"')
         self.assertNotContains(response, f'href="/amrf/{version.removeprefix(str(AMRF))}"')
+
+    def test_the_current_version_of_the_vocabulary_is_the_vocabulary(self):
+        version = str(load_vocabulary().value(AMRF[''], OWL.versionInfo))
+
+        page = self.client.get(f'/amrf/{version}', HTTP_ACCEPT='text/html')
+        turtle = self.client.get(f'/amrf/{version}', HTTP_ACCEPT='text/turtle')
+
+        self.assertContains(page, 'AMRF: AntiMicrobial Resistance Framework vocabulary')
+        self.assertTrue(isomorphic(Graph().parse(data=turtle.content, format='turtle'), load_vocabulary()))
+
+    def test_the_current_version_of_the_shapes_are_the_shapes(self):
+        version = str(shapes_graph().value(AMRF['shapes'], OWL.versionInfo))
+
+        turtle = self.client.get(f'/amrf/shapes/{version}', HTTP_ACCEPT='text/turtle')
+
+        self.assertTrue(isomorphic(Graph().parse(data=turtle.content, format='turtle'), shapes_graph()))
+
+    def test_other_versions_are_not_served_here(self):
+        """w3id sends older versions to their archive; this server only has the current one."""
+        self.assertEqual(self.client.get('/amrf/0.0.1').status_code, 404)
+        self.assertEqual(self.client.get('/amrf/shapes/0.0.1').status_code, 404)
 
     def test_the_page_of_a_model_says_how_it_was_built_how_well_it_works_and_its_data(self):
         response = self.client.get('/model/base_bakta_50', HTTP_ACCEPT='text/html')
