@@ -1,13 +1,16 @@
 """run_step and poll_step on single tasks, with Celery running eagerly and the fake bio service."""
 import json
 
+from celery.exceptions import WorkerLostError
+from celery.signals import task_failure, worker_ready
 from django.core.files.base import ContentFile
 from django.test import TestCase
+from django.utils import timezone
 
 from conversion.models import ConversionTask
-from core.models import File, FileGene, ProcessGroup, TaskStatus
+from core.models import Failure, File, FileGene, ProcessGroup, TaskStatus
 from core.steps import get_step
-from core.tasks import run_step
+from core.tasks import LOST_MESSAGE, poll_step, run_step
 from core.testing import ASSEMBLY_FASTA, BAKTA_JSON, FakeBioService, FlowTestMixin
 from notifications.models import TaskNotification
 
@@ -107,3 +110,56 @@ class StepTasksTests(FlowTestMixin, TestCase):
         with FakeBioService() as bio:
             self.run_task(task)
         self.assertEqual(bio.submissions, [])
+
+    def running(self, task, job_id=None):
+        task.status = TaskStatus.RUNNING
+        task.started_at = timezone.now()
+        task.external_job_id = job_id
+        task.save()
+        return task
+
+    def test_task_whose_worker_process_died_is_failed(self):
+        task = self.running(self.make_task('extract_bakta_json', {
+            'annotation': self.make_file(File.FileType.JSON, json.dumps(BAKTA_JSON).encode(), 'annotation.json')}))
+        lost = WorkerLostError('Worker exited prematurely: signal 9 (SIGKILL).')
+
+        task_failure.send(sender=run_step, task_id='x', exception=lost, args=(task.id,), kwargs={})
+
+        task.refresh_from_db()
+        self.assertEqual(task.status, TaskStatus.FAILED)
+        self.assertEqual(task.failure, Failure.TRANSIENT)
+        self.assertIn('WorkerLostError', task.error)
+        self.assertIn((TaskNotification.EVENT_FAILED, LOST_MESSAGE), self.events(task))
+
+    def test_other_failures_are_not_touched_by_the_lost_worker_handler(self):
+        task = self.running(self.ont_task(), job_id='job-1')
+
+        task_failure.send(sender=run_step, task_id='x', exception=ValueError('boom'), args=(task.id,), kwargs={})
+        task_failure.send(sender=poll_step, task_id='x', exception=WorkerLostError(), args=(task.id,), kwargs={})
+
+        task.refresh_from_db()
+        self.assertEqual(task.status, TaskStatus.RUNNING)
+
+    def test_lost_worker_handler_ignores_tasks_that_are_not_running(self):
+        task = self.make_task('extract_bakta_json', {
+            'annotation': self.make_file(File.FileType.JSON, json.dumps(BAKTA_JSON).encode(), 'annotation.json')})
+        task.status = TaskStatus.COMPLETED
+        task.save()
+
+        task_failure.send(sender=run_step, task_id='x', exception=WorkerLostError(), args=(task.id,), kwargs={})
+
+        task.refresh_from_db()
+        self.assertEqual(task.status, TaskStatus.COMPLETED)
+
+    def test_worker_start_fails_local_tasks_left_running_but_not_external_ones(self):
+        local = self.running(self.make_task('extract_bakta_json', {
+            'annotation': self.make_file(File.FileType.JSON, json.dumps(BAKTA_JSON).encode(), 'annotation.json')}))
+        external = self.running(self.ont_task('assembly_ont_annotated'), job_id='job-1')
+
+        worker_ready.send(sender=None)
+
+        local.refresh_from_db()
+        external.refresh_from_db()
+        self.assertEqual(local.status, TaskStatus.FAILED)
+        self.assertEqual(local.error, 'Worker restarted while the task was running')
+        self.assertEqual(external.status, TaskStatus.RUNNING)

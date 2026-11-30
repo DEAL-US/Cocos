@@ -2,7 +2,8 @@
 import logging
 
 from celery import shared_task
-from celery.exceptions import MaxRetriesExceededError
+from celery.exceptions import MaxRetriesExceededError, WorkerLostError
+from celery.signals import task_failure, worker_ready
 from django.utils import timezone
 
 # Module import: core.orchestration imports this module to launch tasks.
@@ -223,3 +224,32 @@ def poll_step(self, task_id):
         self.retry(countdown=RETRY_DELAY)
     except MaxRetriesExceededError:
         fail_task(task, "Max retries exceeded while polling status")
+
+
+# --- Tasks whose worker process died (out of memory, restart): Celery never runs their except clause.
+LOST_MESSAGE = ("The task stopped unexpectedly (the server ran out of memory or was restarted). "
+                "Please run it again.")
+
+
+@task_failure.connect
+def fail_lost_task(sender=None, task_id=None, exception=None, args=None, kwargs=None, **_):
+    """Mark as failed a task whose worker process was killed while running it. Celery sends this
+    signal from the main worker process, which is still alive."""
+    if not isinstance(exception, WorkerLostError) or getattr(sender, 'name', None) != run_step.name:
+        return
+    cocos_task_id = (args or [None])[0] or (kwargs or {}).get('task_id')
+    task = _get_task(cocos_task_id)
+    if task is not None and task.status == TaskStatus.RUNNING:
+        fail_task(task, LOST_MESSAGE, error=repr(exception))
+
+
+@worker_ready.connect
+def fail_orphaned_tasks(**_):
+    """When the worker starts, no local task can still be running: fail those left as running.
+    External tasks are left alone, because their job continues in the external service.
+    This assumes a single Cocos worker: with several, a worker starting up would fail the tasks
+    that another worker is running."""
+    for task in Task.objects.filter(status=TaskStatus.RUNNING):
+        task = task.concrete
+        if not task.get_step().is_external:
+            fail_task(task, LOST_MESSAGE, error="Worker restarted while the task was running")
