@@ -89,3 +89,14 @@ class VocabularyTests(SimpleTestCase):
         shapes = shapes_graph()
         self.assertEqual(set(shapes.subjects(RDF.type, OWL.Ontology)), {URIRef(f'{AMRF}shapes')})
         self.assertIsNotNone(shapes.value(URIRef(f'{AMRF}shapes'), OWL.versionInfo))
+
+    def test_the_vocabulary_and_the_shapes_have_the_same_version_under_their_own_iri(self):
+        """Each version IRI is the ontology IRI plus the version, e.g. https://w3id.org/amrf/shapes/0.2.0,
+        and both point to the release before, which held the vocabulary and the shapes together."""
+        shapes = shapes_graph()
+        for graph, ontology in ((self.vocabulary, AMRF['']), (shapes, URIRef(f'{AMRF}shapes'))):
+            version = str(graph.value(ontology, OWL.versionInfo))
+            self.assertEqual(graph.value(ontology, OWL.versionIRI),
+                             URIRef(f'{AMRF}{version}' if ontology == AMRF[''] else f'{ontology}/{version}'))
+            self.assertIsNotNone(graph.value(ontology, OWL.priorVersion))
+        self.assertEqual(self.vocabulary.value(AMRF[''], OWL.versionInfo), shapes.value(URIRef(f'{AMRF}shapes'), OWL.versionInfo))

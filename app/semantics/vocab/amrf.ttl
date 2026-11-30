@@ -22,15 +22,16 @@
     dcterms:creator <https://orcid.org/0009-0005-7434-9883> ;
     dcterms:publisher <https://deal.us.es> ;
     dcterms:created "2026-10-15"^^xsd:date ;
-    dcterms:issued "2026-10-20"^^xsd:date ;
-    bibo:doi "10.5281/zenodo.24083396" ;
-    dcterms:bibliographicCitation "Quirós Quiroga, M. (2026). AMRF: AntiMicrobial Resistance Framework vocabulary and SHACL shapes (0.1.0). Zenodo. https://doi.org/10.5281/zenodo.24083396" ;
+    dcterms:issued "2026-11-30"^^xsd:date ;
+    bibo:doi "10.5281/zenodo.24678512" ;
+    dcterms:bibliographicCitation "Quirós Quiroga, M. (2026). AMRF: AntiMicrobial Resistance Framework vocabulary and SHACL shapes (0.2.0). Zenodo. https://doi.org/10.5281/zenodo.24678512" ;
     dcterms:source <https://github.com/DEAL-US/Cocos> ;
     mod:status "Released"@en ;
     schema:logo <https://raw.githubusercontent.com/DEAL-US/Cocos/main/app/static/images/logo.svg> ;
     schema:includedInDataCatalog <https://bioportal.bioontology.org/ontologies/AMRF> ;
-    owl:versionInfo "0.1.0" ;
-    owl:versionIRI <https://w3id.org/amrf/0.1.0> ;
+    owl:versionInfo "0.2.0" ;
+    owl:versionIRI <https://w3id.org/amrf/0.2.0> ;
+    owl:priorVersion <https://w3id.org/amrf/0.1.0> ;
     vann:preferredNamespacePrefix "amrf" ;
     vann:preferredNamespaceUri "https://w3id.org/amrf/" .
 

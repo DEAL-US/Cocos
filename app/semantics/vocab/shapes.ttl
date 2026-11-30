@@ -30,9 +30,12 @@
     dcterms:creator <https://orcid.org/0009-0005-7434-9883> ;
     dcterms:publisher <https://deal.us.es> ;
     dcterms:created "2026-10-16"^^xsd:date ;
-    bibo:doi "10.5281/zenodo.24083396" ;
-    dcterms:bibliographicCitation "Quirós Quiroga, M. (2026). AMRF: AntiMicrobial Resistance Framework vocabulary and SHACL shapes (0.1.0). Zenodo. https://doi.org/10.5281/zenodo.24083396" ;
-    owl:versionInfo "0.1.0" ;
+    dcterms:issued "2026-11-30"^^xsd:date ;
+    bibo:doi "10.5281/zenodo.24678512" ;
+    dcterms:bibliographicCitation "Quirós Quiroga, M. (2026). AMRF: AntiMicrobial Resistance Framework vocabulary and SHACL shapes (0.2.0). Zenodo. https://doi.org/10.5281/zenodo.24678512" ;
+    owl:versionInfo "0.2.0" ;
+    owl:versionIRI <https://w3id.org/amrf/shapes/0.2.0> ;
+    owl:priorVersion <https://w3id.org/amrf/0.1.0> ;
     rdfs:seeAlso amrf: .
 
 # --- Tools: every step and model (Bioschemas ComputationalTool 1.0 minimum, plus EDAM I/O)
