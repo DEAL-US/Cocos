@@ -1,8 +1,7 @@
 @startuml amrf-descriptions
-' UML class diagram of the AMRF application profile: descriptions of samples, processing steps
-' and models. Multiplicities are those of app/semantics/vocab/shapes.ttl. Shown in
-' docs/semantic-layer.md and, simplified, in the ESWC paper (Fig. 1).
-' Render with: java -jar plantuml.jar -tsvg docs/figures/*.puml
+' AMRF application profile: descriptions of samples, processing steps and models (UML class diagram).
+' Multiplicities are those of the AMRF SHACL shapes (shapes.ttl).
+' Render with: java -jar plantuml.jar -tsvg amrf-descriptions.puml
 !pragma layout smetana
 hide circle
 hide empty members
@@ -96,7 +95,7 @@ App -up-> "1..*" Tax : schema:taxonomicRange (m)
 App -down-> Weights : schema:hasPart (m)
 Weights -down-> Aro : obo:IAO_0000136 (is about)
 
-' --- the format hierarchy, with the own format
+' --- the format hierarchy, with AMRF's own format
 Json -up-|> Format : rdfs:subClassOf
 Bakta -[#9E1B1B,thickness=2]up-|> Json : rdfs:subClassOf
 
@@ -116,7 +115,6 @@ TrainAct -right-> TrainDb : prov:used
 File .right.> Param : <<matched by Cocos>>
 Param ..> Param : <<output matched to an input by Cocos>>
 
-!if %not(%variable_exists("$PAPER"))
 legend bottom left
   Colours: <back:#D6E4F5> schema.org / Bioschemas </back> <back:#D9F0D3> EDAM </back> <back:#FCE6C9> OBO (ARO, NCBITaxon, STATO, NCIt) </back> <back:#E6DAF2> PROV-O / P-Plan / DQV / Web Annotation </back> <back:#F4B6B6> AMRF </back>
   Multiplicities are those required by the AMRF SHACL shapes; links without one are not constrained.
@@ -126,5 +124,4 @@ legend bottom left
   Dashed arrows are not RDF properties: Cocos matches data and inputs by their EDAM data, format and sequencing technique.
   Some properties are omitted.
 endlegend
-!endif
 @enduml
