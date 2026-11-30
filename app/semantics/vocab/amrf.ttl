@@ -40,7 +40,7 @@ amrf:predictsResistanceTo
     rdfs:comment "Relates a predictive model to an antibiotic for which it predicts whether a sample is resistant."@en ;
     rdfs:subPropertyOf obo:IAO_0000136 ;
     rdfs:isDefinedBy <https://w3id.org/amrf/> ;
-    skos:scopeNote "Its values are ARO classes of antibiotics (subclasses of 'antibiotic molecule', obo:ARO_1000003), used as individuals, as ARO itself does. That is why it declares no rdfs:range, which would make each antibiotic an instance of 'antibiotic molecule'; the AMRF shapes check that each value is a subclass of it."@en ;
+    skos:scopeNote "Its values are ARO antibiotic classes (subclasses of obo:ARO_1000003), not instances, so it declares no rdfs:range; the AMRF shapes check them."@en ;
     skos:editorialNote "IAO 'is about' (obo:IAO_0000136) and schema:about only state that a model concerns an antibiotic, not that it predicts resistance to it rather than, for instance, susceptibility or minimum inhibitory concentration. ARO 'confers_resistance_to_antibiotic' (obo:ARO_2000000) relates genes and variants, not models. It is declared a subproperty of 'is about' so that consumers unaware of AMRF still read the model as being about the antibiotic. Proposed to ARO in https://github.com/arpcard/aro/issues/28, where CARD confirmed (November 2026) that it will add the relationship 'predicts_resistance_to_antibiotic' in its next release; this term will then be deprecated in favour of the ARO one."@en .
 
 amrf:BaktaJSON
