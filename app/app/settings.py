@@ -206,6 +206,9 @@ CELERY_RESULT_BACKEND = "django-db"
 
 # Semantic layer: web page of the source code, which the RDF description of each step links to.
 COCOS_SOURCE_URL = os.getenv('COCOS_SOURCE_URL', 'https://github.com/DEAL-US/Cocos/blob/main')
+# URL of the SPARQL endpoint of this deployment, where the VoID and Service Description send queries.
+# Its w3id IRI (the default) only names the service, so that it can be found if the server moves.
+COCOS_SPARQL_URL = os.getenv('COCOS_SPARQL_URL', 'https://w3id.org/cocos/sparql')
 
 # Version of Cocos, recorded in the software of every task. Raise it with each release.
 COCOS_VERSION = '0.3.0-dev'

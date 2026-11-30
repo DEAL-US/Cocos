@@ -4,6 +4,7 @@ The VoID description is part of the registry graph, so it can be queried like th
 void:Dataset, not a step or model, so the data flow and the discovery do not see it. Its numbers
 (triples, classes, entities...) are counted on the registry without the description itself.
 """
+from django.conf import settings
 from rdflib import BNode, Graph, Literal, URIRef
 from rdflib.namespace import DCTERMS, OWL, RDF, RDFS, XSD
 
@@ -12,6 +13,7 @@ from ..namespaces import COCOS, FORMATS, PREFIXES, SCHEMA, SD, VOID, bind_prefix
 REGISTRY = COCOS['registry/']
 # VoID asks for a dump other than the IRI of the dataset, which gives a page to browsers.
 REGISTRY_DUMP = COCOS['registry.ttl']
+# The IRI of the SPARQL service; queries go to the URL of the deployment (settings.COCOS_SPARQL_URL).
 SPARQL_ENDPOINT = COCOS['sparql']
 # The registry copies labels of EDAM, which is CC BY-SA 4.0 (like terms.ttl).
 REGISTRY_LICENSE = URIRef('https://creativecommons.org/licenses/by-sa/4.0/')
@@ -33,7 +35,7 @@ def dataset_description(registry):
         'the users is not part of it.', lang='en')))
     graph.add((REGISTRY, DCTERMS.license, REGISTRY_LICENSE))
     graph.add((REGISTRY, DCTERMS.publisher, PUBLISHER))
-    graph.add((REGISTRY, VOID.sparqlEndpoint, SPARQL_ENDPOINT))
+    graph.add((REGISTRY, VOID.sparqlEndpoint, URIRef(settings.COCOS_SPARQL_URL)))
     graph.add((REGISTRY, VOID.dataDump, REGISTRY_DUMP))
     graph.add((REGISTRY, VOID.uriSpace, Literal(str(COCOS))))
     for rdf_format in (FORMATS.Turtle, FORMATS['JSON-LD'], FORMATS.RDF_XML, FORMATS['N-Triples']):  # what its IRIs give RDF clients
@@ -59,7 +61,7 @@ def service_description(registry):
     """The Service Description of the SPARQL endpoint, with the VoID description of its data."""
     graph = bind_prefixes(Graph())
     graph.add((SPARQL_ENDPOINT, RDF.type, SD.Service))
-    graph.add((SPARQL_ENDPOINT, SD.endpoint, SPARQL_ENDPOINT))
+    graph.add((SPARQL_ENDPOINT, SD.endpoint, URIRef(settings.COCOS_SPARQL_URL)))
     graph.add((SPARQL_ENDPOINT, SD.supportedLanguage, SD.SPARQL11Query))
     for result_format in RESULT_FORMATS:
         graph.add((SPARQL_ENDPOINT, SD.resultFormat, result_format))

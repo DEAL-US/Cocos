@@ -1,11 +1,12 @@
-from django.test import SimpleTestCase
-from rdflib import Literal, URIRef
+from django.test import SimpleTestCase, override_settings
+from rdflib import Graph, Literal, URIRef
 from rdflib.namespace import DCTERMS, RDF
 
 from core.steps import list_steps
-from semantics.registry.description import REGISTRY, REGISTRY_DUMP, REGISTRY_LICENSE, SPARQL_ENDPOINT
+from semantics.registry.description import (REGISTRY, REGISTRY_DUMP, REGISTRY_LICENSE, SPARQL_ENDPOINT,
+                                            dataset_description, service_description)
 from semantics.registry.mappings import data_term, format_term
-from semantics.namespaces import AMRF, BSC, COCOS, EDAM, SCHEMA, VOID
+from semantics.namespaces import AMRF, BSC, COCOS, EDAM, SCHEMA, SD, VOID
 from semantics.registry.graph import build_registry_graph, step_resource
 from semantics.registry.steps import port_iri
 
@@ -55,3 +56,18 @@ class RegistryDescriptionTests(SimpleTestCase):
         vocabularies = set(self.graph.objects(REGISTRY, VOID.vocabulary))
         self.assertTrue({URIRef(str(EDAM)), URIRef(str(SCHEMA)), URIRef(str(AMRF))} <= vocabularies)
         self.assertFalse({URIRef(str(COCOS)), URIRef(str(RDF))} & vocabularies)
+
+
+@override_settings(COCOS_SPARQL_URL='https://example.org/cocos/sparql')
+class SparqlEndpointUrlTests(SimpleTestCase):
+    """Clients send their queries to the URL the server is deployed at; the w3id IRI only names the
+    service, so that it can be found if the server moves."""
+
+    def test_void_gives_the_url_of_the_deployed_endpoint(self):
+        void = dataset_description(Graph())
+        self.assertEqual(void.value(REGISTRY, VOID.sparqlEndpoint), URIRef('https://example.org/cocos/sparql'))
+
+    def test_the_service_keeps_its_w3id_iri_and_gives_the_url_of_the_deployed_endpoint(self):
+        description = service_description(Graph())
+        self.assertIn((SPARQL_ENDPOINT, RDF.type, SD.Service), description)
+        self.assertEqual(description.value(SPARQL_ENDPOINT, SD.endpoint), URIRef('https://example.org/cocos/sparql'))
