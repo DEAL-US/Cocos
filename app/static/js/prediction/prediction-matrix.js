@@ -210,6 +210,9 @@ function openTrustDialog(trust, model, antibiotic, result, links = {}) {
   // Why the verdict is what it is: what the tool found (a model that gives a probability has nothing here)
   if (result?.evidence?.length) {
     groups.appendChild(createVerdictEvidence(result.evidence));
+  } else if (result?.call === 'not_detected') {
+    // No determinant and so no rule behind it: say so, instead of showing nothing
+    groups.appendChild(createNoVerdictEvidence());
   }
 
   const against = trust.evidence.filter(item => item.judgement !== 'for');
@@ -233,6 +236,22 @@ function openTrustDialog(trust, model, antibiotic, result, links = {}) {
   }
 
   dialog.showModal();
+}
+
+
+function createNoVerdictEvidence() {
+  const group = document.createElement('section');
+
+  const heading = document.createElement('h4');
+  heading.className = 'text-sm font-semibold mb-2';
+  heading.textContent = 'Why this verdict';
+
+  const text = document.createElement('p');
+  text.className = 'rounded-box px-3 py-2.5 text-sm bg-base-200/60';
+  text.textContent = 'The tool found no determinant of resistance for this antibiotic, so no rule was applied.';
+
+  group.append(heading, text);
+  return group;
 }
 
 
