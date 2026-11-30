@@ -210,6 +210,9 @@ function openTrustDialog(trust, model, antibiotic, result, links = {}) {
   // Why the verdict is what it is: what the tool found (a model that gives a probability has nothing here)
   if (result?.evidence?.length) {
     groups.appendChild(createVerdictEvidence(result.evidence));
+  } else if (result?.evidence_by_class && Object.keys(result.evidence_by_class).length) {
+    // Found for a class of antibiotics that includes this one (e.g. cephalosporins for cefotaxime)
+    groups.appendChild(createClassEvidence(result.evidence_by_class));
   } else if (result?.call === 'not_detected') {
     // No determinant and so no rule behind it: say so, instead of showing nothing
     groups.appendChild(createNoVerdictEvidence());
@@ -236,6 +239,18 @@ function openTrustDialog(trust, model, antibiotic, result, links = {}) {
   }
 
   dialog.showModal();
+}
+
+
+function createClassEvidence(evidenceByClass) {
+  const group = createVerdictEvidence(Object.values(evidenceByClass).flat());
+
+  const note = document.createElement('p');
+  note.className = 'text-xs text-base-content/70 mb-2';
+  note.textContent = 'The tool found these for a class of antibiotics that includes this one, not for the antibiotic itself.';
+  group.insertBefore(note, group.children[1]);
+
+  return group;
 }
 
 
