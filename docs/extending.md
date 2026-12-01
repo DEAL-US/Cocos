@@ -134,11 +134,11 @@ class MyFormatParser(BaseParser):
         ...
 
     def parse(self, data, file, user=None, options=None):
-        """Create the Gene and FileGene entries of `file` and return it."""
+        """Replace the genes of `file` with one AnnotatedGene per gene of the annotation, and return it."""
         ...
 ```
 
-See `app/parsers/bakta_json/` for a complete example.
+Each `AnnotatedGene` belongs to its file and has the `identifiers` of the gene (a list: names, products and cross-references such as `UniRef:UniRef50_P62593`), which adapters read through `file.annotated_genes` (e.g. with `presence_from_list`). See `app/parsers/bakta_json/` for a complete example.
 
 ## Add Trust Rules
 
