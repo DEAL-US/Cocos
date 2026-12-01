@@ -5,8 +5,7 @@ from django.contrib.auth import get_user_model
 from django.core.files.base import ContentFile
 from django.test import TestCase, override_settings
 
-from core.models import FileGene, Gene
-from core.models import File
+from core.models import AnnotatedGene, File
 from prediction.adapters import input_utils
 
 User = get_user_model()
@@ -27,11 +26,10 @@ class PresenceFromListTests(TestCase):
             file_type='json'
         )
 
-        gene_a = Gene.objects.create(identifiers=" UniRef:UniRef50_AAA , UniRef:UniRef50_BBB ")
-        gene_b = Gene.objects.create(identifiers="UniRef:UniRef50_ccc,uniref:uniref50_ddd")
-
-        FileGene.objects.create(file=self.file_upload, gene=gene_a, expert="test")
-        FileGene.objects.create(file=self.file_upload, gene=gene_b, expert="test")
+        AnnotatedGene.objects.create(file=self.file_upload, expert="test",
+                                     identifiers=[" UniRef:UniRef50_AAA ", "UniRef:UniRef50_BBB"])
+        AnnotatedGene.objects.create(file=self.file_upload, expert="test",
+                                     identifiers=["UniRef:UniRef50_ccc", "uniref:uniref50_ddd"])
 
     def test_presence_from_list_matches_normalized_identifiers(self):
         model_features = [

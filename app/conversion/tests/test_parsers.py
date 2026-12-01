@@ -2,8 +2,7 @@ from django.contrib.auth import get_user_model
 from django.core.exceptions import ValidationError
 from django.core.files.base import ContentFile
 from django.test import TestCase
-from core.models import FileGene, Gene
-from core.models import File
+from core.models import AnnotatedGene, File
 from conversion.parsers import PARSERS, get_parser, parse_file, register_parser
 from parsers.bakta_json.parser import BaktaJsonParser
 from prediction.adapters.input_utils import presence_from_list
@@ -82,22 +81,20 @@ class BaktaJsonParserTests(TestCase):
                     options=options,
                 )
                 self.assertIsInstance(upload, File)
-                self.assertEqual(upload.genes.count(), 1)
-                gene = upload.genes.first()
-                for expected_identifier in [feature["gene"], feature["product"], feature["db_xrefs"][0]]:
-                    self.assertIn(expected_identifier, gene.identifiers_list())
-                file_gene = FileGene.objects.filter(file=upload).first()
-                self.assertEqual(file_gene.expert, feature["expert"][0]["type"])
-                self.assertEqual(file_gene.start, expected_start)
-                self.assertEqual(file_gene.stop, expected_stop)
-                self.assertEqual(file_gene.nt, expected_nt)
-                self.assertEqual(file_gene.aa, expected_aa)
+                self.assertEqual(upload.annotated_genes.count(), 1)
+                gene = upload.annotated_genes.get()
+                self.assertEqual(gene.identifiers, [*feature["db_xrefs"], feature["product"], feature["gene"]])
+                self.assertEqual(gene.expert, feature["expert"][0]["type"])
+                self.assertEqual(gene.start, expected_start)
+                self.assertEqual(gene.stop, expected_stop)
+                self.assertEqual(gene.nt, expected_nt)
+                self.assertEqual(gene.aa, expected_aa)
 
     def test_each_feature_is_its_own_gene(self):
         # Bakta gives almost every CDS the same SO:0001217 cross-reference, and several CDS the same product.
         payload = self._load_small_payload()
         upload = self.parser.parse(payload, self._json_file(), user=self.user)
-        self.assertEqual(upload.genes.distinct().count(), len(payload["features"]))
+        self.assertEqual(upload.annotated_genes.count(), len(payload["features"]))
 
     def test_genes_of_different_files_are_not_merged(self):
         payload = self._load_small_payload()
@@ -112,13 +109,11 @@ class BaktaJsonParserTests(TestCase):
         upload = self._json_file()
         self.parser.parse(payload, upload, user=self.user)
         self.parser.parse(payload, upload, user=self.user)
-        self.assertEqual(upload.genes.count(), len(payload["features"]))
+        self.assertEqual(upload.annotated_genes.count(), len(payload["features"]))
 
-    def test_file_gene_requires_json_file(self):
+    def test_annotated_gene_requires_json_file(self):
         fasta_file = File.objects.create(user=self.user, file_type=File.FileType.FASTA)
-        gene = Gene.objects.create(identifiers='gatA')
-
-        file_gene = FileGene(file=fasta_file, gene=gene, expert='expert')
+        gene = AnnotatedGene(file=fasta_file, identifiers=['gatA'], expert='expert')
 
         with self.assertRaises(ValidationError):
-            file_gene.save()
+            gene.save()

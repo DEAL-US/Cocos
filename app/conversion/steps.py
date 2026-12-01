@@ -183,7 +183,7 @@ class GeneExtractionStep(LocalStep):
         if task.status != TaskStatus.COMPLETED:
             return
         file = task.output_file('genes')
-        if not file.genes.exists():
+        if not file.annotated_genes.exists():
             notify_user_conversion_warning(
                 task.process.user, task,
                 f"No genes were found in {os.path.basename(file.file.name)}, so it cannot be used for predictions.",

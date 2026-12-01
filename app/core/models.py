@@ -1,5 +1,4 @@
 import os
-import re
 
 from django.db import models
 from django.conf import settings
@@ -159,53 +158,15 @@ class TaskOutput(TaskFileLink):
         db_table = 'model_taskoutput'
         constraints = [models.UniqueConstraint(fields=['task', 'role'], name='unique_task_output_role')]
 
-# GENE AND RELATED MODELS
-class GeneQuerySet(models.QuerySet):
-    """Custom QuerySet for Gene model"""
-    def search_identifiers(self, identifiers):
-        """Search for genes containing any of the identifiers (case insensitive)"""
-        queries = models.Q()
-        for identifier in identifiers:
-            esc = re.escape(identifier.strip())
-            pattern = rf'(^|,\s*){esc}($|,)'
-            queries |= models.Q(identifiers__iregex=pattern)
-        return self.filter(queries)
-    
-class Gene(models.Model):
-    """Gene with multiple identifiers"""
-    identifiers = models.TextField()
+# GENES
+class AnnotatedGene(models.Model):
+    """A gene that the annotation of a file found: the identifiers and position of one of its features.
 
-    objects = GeneQuerySet.as_manager()
-
-    def identifiers_list(self):
-        """Return list of identifiers"""
-        return [s.strip() for s in (self.identifiers or '').split(',') if s.strip()]
-
-    def add_identifier(self, identifier):
-        """Add an identifier if not already present"""
-        identifier = identifier.strip()
-        identifier_list = self.identifiers_list()
-       
-        if identifier not in identifier_list:
-            identifier_list.append(identifier)
-            self.identifiers = ', '.join(identifier_list)
-            self.save(update_fields=['identifiers'])
-
-    def add_identifiers(self, identifiers):
-        """Add multiple identifiers if not already present"""
-        for identifier in identifiers:
-            self.add_identifier(identifier)
-
-    def __str__(self):
-        return self.identifiers
-    class Meta:
-        db_table = 'model_gene'
-    
-    
-class FileGene(models.Model):
-    """Through model linking File and Gene with expert info"""
-    file = models.ForeignKey('File', on_delete=models.CASCADE)
-    gene = models.ForeignKey(Gene, on_delete=models.CASCADE)
+    Each gene belongs to one file and is never shared with another: two files can name a gene the same
+    way, but what each annotation said about it is its own.
+    """
+    file = models.ForeignKey('File', on_delete=models.CASCADE, related_name='annotated_genes')
+    identifiers = models.JSONField(default=list)  # names, products and cross-references, e.g. UniRef:UniRef50_P62593
     expert = models.CharField(max_length=255)
     start = models.IntegerField(null=True, blank=True)
     stop = models.IntegerField(null=True, blank=True)
@@ -221,9 +182,9 @@ class FileGene(models.Model):
         super().save(*args, **kwargs)
 
     def __str__(self):
-        return f"{self.file} - {self.gene} ({self.expert})"
+        return f"{self.file} - {', '.join(self.identifiers)} ({self.expert})"
     class Meta:
-        db_table = 'model_filegene'
+        db_table = 'model_annotatedgene'
 
 # FILE AND PROCESS GROUP MODELS
 def get_file_upload_path(instance, filename):
@@ -245,7 +206,6 @@ class File(models.Model):
     file = models.FileField(upload_to=get_file_upload_path)
     file_type = models.CharField(max_length=50, choices=FileType.choices)
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name='files')
-    genes = models.ManyToManyField('Gene', related_name='files', blank=True, through='FileGene')
     sha256 = models.CharField(max_length=64, blank=True)  # of the content, computed when it is stored
 
     def save(self, *args, **kwargs):

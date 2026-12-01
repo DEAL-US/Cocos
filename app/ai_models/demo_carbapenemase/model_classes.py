@@ -29,8 +29,8 @@ class DemoCarbapenemaseAdapter(ModelInterface):
 
     def predict(self, file) -> dict:
         genes = sorted({identifier
-                        for gene in file.genes.all()
-                        for identifier in gene.identifiers_list()
+                        for identifiers in file.annotated_genes.values_list('identifiers', flat=True)
+                        for identifier in identifiers
                         if CARBAPENEMASE_GENE.match(identifier.lower())})
         if genes:
             return {'call': 'R', 'evidence': [{'gene': gene} for gene in genes]}

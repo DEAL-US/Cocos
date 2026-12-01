@@ -4,7 +4,7 @@ import json
 from django.core.files.base import ContentFile
 from django.test import TestCase
 
-from core.models import File, FileGene, ProcessGroup, Task
+from core.models import File, AnnotatedGene, ProcessGroup, Task
 from core.steps import Busy, Started, StepError, get_step
 from core.testing import ASSEMBLY_FASTA, BAKTA_JSON, FakeBioService, FlowTestMixin
 
@@ -142,8 +142,8 @@ class GeneExtractionStepTests(StepExecutionTestCase):
         task.get_step().process(task)
 
         self.assertEqual(task.output_file('genes'), annotation)
-        self.assertEqual(FileGene.objects.filter(file=annotation).count(), len(BAKTA_JSON['features']))
-        self.assertFalse(FileGene.objects.filter(file=annotation, nt__isnull=False).exists())
+        self.assertEqual(AnnotatedGene.objects.filter(file=annotation).count(), len(BAKTA_JSON['features']))
+        self.assertFalse(AnnotatedGene.objects.filter(file=annotation, nt__isnull=False).exists())
 
     def test_complete_version_stores_sequences(self):
         annotation = self.annotation()
@@ -151,7 +151,7 @@ class GeneExtractionStepTests(StepExecutionTestCase):
 
         task.get_step().process(task)
 
-        first = FileGene.objects.filter(file=annotation).order_by('id').first()
+        first = AnnotatedGene.objects.filter(file=annotation).order_by('id').first()
         self.assertEqual(first.nt, BAKTA_JSON['features'][0]['nt'])
 
     def test_failures_raise_a_step_error_and_keep_the_file(self):
@@ -166,5 +166,5 @@ class GeneExtractionStepTests(StepExecutionTestCase):
                 with self.assertRaisesMessage(StepError, message):
                     task.get_step().process(task)
                 self.assertTrue(File.objects.filter(pk=annotation.pk).exists())
-                self.assertFalse(FileGene.objects.filter(file=annotation).exists())
+                self.assertFalse(AnnotatedGene.objects.filter(file=annotation).exists())
                 self.assertFalse(task.task_outputs.exists())

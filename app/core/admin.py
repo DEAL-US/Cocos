@@ -1,17 +1,13 @@
 from django.contrib import admin
 
-from core.models import Gene, FileGene, File, ProcessGroup, TaskInput, TaskOutput
+from core.models import AnnotatedGene, File, ProcessGroup, TaskInput, TaskOutput
 
 
-@admin.register(Gene)
-class GeneAdmin(admin.ModelAdmin):
-    list_display = ('id', 'identifiers')
-    search_fields = ('identifiers',)
-
-@admin.register(FileGene)
-class FileGeneAdmin(admin.ModelAdmin):
-    list_display = ('id', 'file', 'gene', 'expert')
-    search_fields = ('expert', 'gene__identifiers', 'file__file')
+@admin.register(AnnotatedGene)
+class AnnotatedGeneAdmin(admin.ModelAdmin):
+    list_display = ('id', 'file', 'identifiers', 'expert')
+    search_fields = ('expert', 'identifiers', 'file__file')
+    raw_id_fields = ('file',)
 
 @admin.register(File)
 class FileAdmin(admin.ModelAdmin):

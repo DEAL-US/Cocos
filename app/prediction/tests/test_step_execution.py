@@ -29,7 +29,7 @@ class HalfModel:
     def predict(self, file):
         if self.antibiotic == 'colistin':
             raise RuntimeError('no weights for colistin')
-        return 0.123456 if self.antibiotic == 'amikacin' else file.genes.count() / 10
+        return 0.123456 if self.antibiotic == 'amikacin' else file.annotated_genes.count() / 10
 
 
 class BrokenModel(HalfModel):
@@ -71,7 +71,7 @@ class PredictionStepTests(FlowTestMixin, TestCase):
         task.get_step().process(task)
 
         task.refresh_from_db()
-        n_genes = self.genes.genes.count()
+        n_genes = self.genes.annotated_genes.count()
         self.assertEqual(task.results, {'amikacin': {'score': 0.123456}, 'ampicillin': {'score': n_genes / 10},
                                         'colistin': NO_RESULT})
         with task.output_file('predictions').file.open('rb') as f:

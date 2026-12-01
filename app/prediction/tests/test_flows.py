@@ -36,7 +36,7 @@ class ConstantModel:
 
 class GeneCountModel(ConstantModel):
     def predict(self, file):
-        return file.genes.count() / 10
+        return file.annotated_genes.count() / 10
 
 
 class BrokenModel(ConstantModel):
@@ -132,7 +132,7 @@ class PredictionFlowTests(FlowTestMixin, TestCase):
         self.assertEqual(prediction['matrix']['antibiotics'], ['amikacin', 'ampicillin'])
         self.assertEqual(prediction['matrix']['antibiotic_labels'], ['Amikacin', 'Ampicillin'])  # for people
         self.assertEqual(prediction['matrix']['labels'], ['fake_constant', 'fake_genes'])  # no schema:name: their identifier
-        n_genes = self.genes_file.genes.count()
+        n_genes = self.genes_file.annotated_genes.count()
         self.assertEqual(prediction['matrix']['data'][0], [{'score': 0.25}, {'score': n_genes / 10}])
         self.assertEqual(prediction['matrix']['data'][1][0], {'score': 0.75})
 

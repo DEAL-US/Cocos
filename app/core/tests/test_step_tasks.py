@@ -8,7 +8,7 @@ from django.test import TestCase
 from django.utils import timezone
 
 from conversion.models import ConversionTask
-from core.models import Failure, File, FileGene, ProcessGroup, TaskStatus
+from core.models import Failure, File, AnnotatedGene, ProcessGroup, TaskStatus
 from core.steps import get_step
 from core.tasks import LOST_MESSAGE, poll_step, run_step
 from core.testing import ASSEMBLY_FASTA, BAKTA_JSON, FakeBioService, FlowTestMixin
@@ -67,7 +67,7 @@ class StepTasksTests(FlowTestMixin, TestCase):
         self.assertEqual(task.status, TaskStatus.COMPLETED)
         self.assertIsNone(task.external_job_id)
         self.assertIsNotNone(task.finished_at)
-        self.assertEqual(FileGene.objects.filter(file=annotation).count(), len(BAKTA_JSON['features']))
+        self.assertEqual(AnnotatedGene.objects.filter(file=annotation).count(), len(BAKTA_JSON['features']))
 
     def test_local_step_failure_is_reported_with_its_message(self):
         annotation = self.make_file(File.FileType.JSON, b'{not json', 'annotation.json')

@@ -109,7 +109,7 @@ class _ProcessTasks:
         extraction = extraction or task
         if extraction.get_step().category != 'extraction' or extraction.status != TaskStatus.COMPLETED:
             return None
-        return extraction.output_file('genes').genes.count()
+        return extraction.output_file('genes').annotated_genes.count()
 
     def latest(self, category):
         """The most recently updated shown task of the given step category."""
@@ -121,7 +121,7 @@ class _ProcessTasks:
     def extracted_without_genes(self):
         """Whether a completed gene extraction of the process found no genes."""
         return any(
-            task.status == TaskStatus.COMPLETED and not task.output_file('genes').genes.exists()
+            task.status == TaskStatus.COMPLETED and not task.output_file('genes').annotated_genes.exists()
             for task in self._latest.values() if task.get_step().category == 'extraction'
         )
 

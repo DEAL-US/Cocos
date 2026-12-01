@@ -8,25 +8,21 @@ def presence_from_list(model_features, file):
 
     Args:
         model_features: iterable of feature names expected by the model (e.g. gene identifiers)
-        file: a single `File` instance with a `genes` related manager
+        file: a single `File` instance, whose `annotated_genes` give the identifiers present
     Returns:
         A list of 0/1 values indicating absence/presence of each feature in `model_features`.
     """
 
     # If file is None or doesn't have genes, return all zeros
-    present_features = set()
-    genes = getattr(file, 'genes', None)
+    genes = getattr(file, 'annotated_genes', None)
     if genes is None:
         return [0] * len(list(model_features))
 
-    # Iterate genes and gather identifier lists
-    gene_iter = genes.all()
-
-    for gene in gene_iter:
-        ids = gene.identifiers_list() or []
-
-        for gid in ids:
-            present_features.add(str(gid).strip().lower())
+    present_features = {
+        str(identifier).strip().lower()
+        for identifiers in genes.values_list('identifiers', flat=True)
+        for identifier in identifiers
+    }
 
     # Normalize
     model_features_norm = [str(f).strip().lower() for f in model_features]

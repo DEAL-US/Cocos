@@ -19,7 +19,7 @@ from django.urls import reverse
 from bioservice.steps import TOOLS_CACHE_KEY
 from conversion.models import ConversionTask
 from conversion.services.presentation import format_duration
-from core.models import Failure, File, FileGene, ProcessGroup, TaskStatus
+from core.models import Failure, File, AnnotatedGene, ProcessGroup, TaskStatus
 from core.testing import ASSEMBLY_FASTA, BAKTA_JSON, FakeBioService, FlowTestMixin
 from notifications.models import TaskNotification
 from prediction.models import PredictionRun
@@ -109,14 +109,14 @@ class AssemblyFlowTests(ConversionFlowMixin, TestCase):
         self.assertEqual(self.process_outputs(process, File.FileType.FASTA).count(), 1)
         json_outputs = self.process_outputs(process, File.FileType.JSON)
         self.assertEqual(json_outputs.count(), 1)
-        self.assertEqual(FileGene.objects.filter(file=json_outputs.first()).count(), N_FEATURES)
+        self.assertEqual(AnnotatedGene.objects.filter(file=json_outputs.first()).count(), N_FEATURES)
 
     def test_complete_version_stores_sequences_and_positions(self):
         with FakeBioService():
             self.run_assembly('ont', annotate=True, complete=True)
 
         json_file = self.process_outputs(self.latest_process(), File.FileType.JSON).first()
-        file_gene = FileGene.objects.filter(file=json_file).order_by('id').first()
+        file_gene = AnnotatedGene.objects.filter(file=json_file).order_by('id').first()
         self.assertEqual(file_gene.start, BAKTA_JSON['features'][0]['start'])
         self.assertEqual(file_gene.nt, BAKTA_JSON['features'][0]['nt'])
 
@@ -125,7 +125,7 @@ class AssemblyFlowTests(ConversionFlowMixin, TestCase):
             self.run_assembly('ont', annotate=True)
 
         json_file = self.process_outputs(self.latest_process(), File.FileType.JSON).first()
-        self.assertFalse(FileGene.objects.filter(file=json_file, nt__isnull=False).exists())
+        self.assertFalse(AnnotatedGene.objects.filter(file=json_file, nt__isnull=False).exists())
 
     def test_auto_annotated_job_waits_for_annotation_to_finish(self):
         sequence = ['running', 'assembled', 'annotation_pending', 'running', 'annotated']
@@ -135,7 +135,7 @@ class AssemblyFlowTests(ConversionFlowMixin, TestCase):
         process = self.latest_process()
         json_outputs = self.process_outputs(process, File.FileType.JSON)
         self.assertEqual(json_outputs.count(), 1)
-        self.assertEqual(FileGene.objects.filter(file=json_outputs.first()).count(), N_FEATURES)
+        self.assertEqual(AnnotatedGene.objects.filter(file=json_outputs.first()).count(), N_FEATURES)
         self.assertNotIn(TaskNotification.EVENT_WARNING, self.events(process))
 
     def test_invalid_assembly_requests_create_nothing(self):
@@ -167,7 +167,7 @@ class AnnotationFlowTests(ConversionFlowMixin, TestCase):
         self.assertTrue(all(task.status == TaskStatus.COMPLETED for task in self.process_tasks(process)))
         json_file = self.process_outputs(process, File.FileType.JSON).first()
         self.assertIsNotNone(json_file)
-        self.assertEqual(FileGene.objects.filter(file=json_file).count(), N_FEATURES)
+        self.assertEqual(AnnotatedGene.objects.filter(file=json_file).count(), N_FEATURES)
 
     def test_annotation_of_completed_assembly_stays_in_same_process(self):
         with FakeBioService() as bio:
@@ -181,7 +181,7 @@ class AnnotationFlowTests(ConversionFlowMixin, TestCase):
         self.assertEqual(ProcessGroup.objects.filter(user=self.user).count(), 1)
         self.assertEqual(bio.submissions_to('annotation/upload')[0]['files']['assembly'], ASSEMBLY_FASTA)
         json_file = self.process_outputs(process, File.FileType.JSON).first()
-        self.assertEqual(FileGene.objects.filter(file=json_file).count(), N_FEATURES)
+        self.assertEqual(AnnotatedGene.objects.filter(file=json_file).count(), N_FEATURES)
 
     def test_completed_assembly_is_offered_for_annotation_only_once(self):
         with FakeBioService():
@@ -226,7 +226,7 @@ class JsonFlowTests(ConversionFlowMixin, TestCase):
         self.assertEqual(bio.submissions, [])
         self.assertTrue(all(task.status == TaskStatus.COMPLETED for task in self.process_tasks(process)))
         json_file = File.objects.get(user=self.user, file_type=File.FileType.JSON)
-        self.assertEqual(FileGene.objects.filter(file=json_file).count(), N_FEATURES)
+        self.assertEqual(AnnotatedGene.objects.filter(file=json_file).count(), N_FEATURES)
         self.assertIn(TaskNotification.EVENT_COMPLETED, self.events(process))
 
     def test_bakta_json_without_genes_completes_with_a_warning(self):
@@ -276,7 +276,7 @@ class JsonFlowTests(ConversionFlowMixin, TestCase):
         uploaded = File.objects.get(user=self.user, file_type=File.FileType.JSON)
         with uploaded.file.open('rb') as f:
             self.assertEqual(json.loads(f.read()), {'features': ['not a feature']})
-        self.assertFalse(FileGene.objects.exists())
+        self.assertFalse(AnnotatedGene.objects.exists())
 
     def test_unparseable_annotation_warns_and_keeps_bakta_json_downloadable(self):
         broken = {'features': ['not a feature']}
@@ -285,7 +285,7 @@ class JsonFlowTests(ConversionFlowMixin, TestCase):
 
         process = self.latest_process()
         self.assertIn(TaskNotification.EVENT_WARNING, self.events(process))
-        self.assertFalse(FileGene.objects.exists())
+        self.assertFalse(AnnotatedGene.objects.exists())
         json_outputs = self.process_outputs(process, File.FileType.JSON)
         self.assertEqual(json_outputs.count(), 1)
         with json_outputs.first().file.open('rb') as f:

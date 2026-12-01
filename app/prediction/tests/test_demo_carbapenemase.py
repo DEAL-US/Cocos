@@ -8,8 +8,8 @@ from prediction.steps import get_prediction
 
 def file_with_genes(*genes):
     """A stand-in for a File whose genes have these identifiers (one list of identifiers per gene)."""
-    gene_objects = [SimpleNamespace(identifiers_list=lambda ids=ids: list(ids)) for ids in genes]
-    return SimpleNamespace(genes=SimpleNamespace(all=lambda: gene_objects))
+    identifiers = [list(ids) for ids in genes]
+    return SimpleNamespace(annotated_genes=SimpleNamespace(values_list=lambda *fields, flat=False: identifiers))
 
 
 class DemoCarbapenemaseAdapterTests(SimpleTestCase):

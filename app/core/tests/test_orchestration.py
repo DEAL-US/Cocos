@@ -4,7 +4,7 @@ import json
 from django.core.files.base import ContentFile
 from django.test import TestCase
 
-from core.models import File, FileGene, ProcessGroup, Task, TaskStatus
+from core.models import File, AnnotatedGene, ProcessGroup, Task, TaskStatus
 from core.orchestration import PlanError, advance_plan, create_process, extend_plan, latest_tasks, retry_node
 from core.testing import BAKTA_JSON, FakeBioService, FlowTestMixin
 from notifications.models import TaskNotification
@@ -61,7 +61,7 @@ class PlanExecutionTests(OrchestrationTestCase):
         annotation = assembly.output_file('annotation')
         self.assertEqual(extraction.input_file('annotation'), annotation)
         self.assertEqual(extraction.output_file('genes'), annotation)
-        self.assertTrue(FileGene.objects.filter(file=annotation, nt__isnull=False).exists())
+        self.assertTrue(AnnotatedGene.objects.filter(file=annotation, nt__isnull=False).exists())
 
     def test_extending_a_plan_runs_only_the_new_nodes(self):
         with FakeBioService() as bio:
