@@ -22,11 +22,16 @@ class BaktaJsonParser(BaseParser):
         """
         Parse a Bakta JSON feature file and create Gene, and FileGene entries.
 
+        Each feature becomes its own gene, never merged with a gene of the same or another file: Bakta gives
+        almost every CDS the same Sequence Ontology cross-reference, so genes sharing an identifier are not
+        the same gene. Parsing a file again replaces its genes.
+
         Reads `complete_version` from `options` (defaults to False).
         """
         complete_version = False if options is None else bool(options.get('complete_version', False))
-        
+
         with transaction.atomic():
+            Gene.objects.filter(files=file).delete()
             features = data.get('features', [])
             try:
                 for gene in features:
@@ -45,11 +50,7 @@ class BaktaJsonParser(BaseParser):
                     identifiers = {ident.strip() for ident in identifiers if ident.strip()}
                     gene_obj = None
                     if identifiers:
-                        # Get a gene with any of the identifiers, or create a new one
-                        gene_obj = Gene.objects.search_identifiers(identifiers).first()
-                        if not gene_obj:
-                            gene_obj = Gene.objects.create()
-
+                        gene_obj = Gene.objects.create()
                         gene_obj.add_identifiers(identifiers)
 
                     # Get expert type
