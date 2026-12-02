@@ -35,6 +35,7 @@ The documentation is also published at [deal-us.github.io/Cocos](https://deal-us
 | [Production](docs/production.md)            | Production stack and its configuration                                                    |
 | [Extending Cocos](docs/extending.md)        | Adding prediction models (in Cocos or in the model service), annotation parsers and trust rules |
 | [Semantic Layer](docs/semantic-layer.md)    | Registry and SPARQL endpoint, discovery, RDF of the samples, provenance, RO-Crates and trust |
+| [Competency Queries](docs/competency-queries/README.md) | SPARQL queries that check the requirements of the semantic layer, with their results |
 
 ## Repository Layout
 
