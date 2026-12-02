@@ -12,17 +12,13 @@ PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
 
 # CQ2. Which models predict resistance to meropenem (ARO_0000073), and what quality do they declare for it?
 # Runs on the SPARQL endpoint of the registry. Requirements: RD3, RF3. In the paper.
-SELECT ?model (GROUP_CONCAT(CONCAT(?metric, " = ", STR(?value)); separator="; ") AS ?quality) WHERE {
+SELECT ?model ?metric ?value WHERE {
   ?model amrf:predictsResistanceTo obo:ARO_0000073 .
   OPTIONAL {
     ?model dqv:hasQualityMeasurement ?m .
-    ?m dqv:isMeasurementOf ?measure ; dqv:value ?value .
-    OPTIONAL { ?measure rdfs:label ?l }
-    BIND(COALESCE(?l, STR(?measure)) AS ?metric)
-    # Measurements of the whole model or about meropenem, not about one species.
-    FILTER NOT EXISTS { ?m obo:IAO_0000136 ?taxon . FILTER STRSTARTS(STR(?taxon), STR(obo:NCBITaxon_)) }
-    FILTER (NOT EXISTS { ?m obo:IAO_0000136 ?drug } || EXISTS { ?m obo:IAO_0000136 obo:ARO_0000073 })
+    ?m dqv:isMeasurementOf/rdfs:label ?metric ; dqv:value ?value .
+    # Only measurements of the whole model or of meropenem, not of other antibiotics or of one species.
+    FILTER NOT EXISTS { ?m obo:IAO_0000136 ?about . FILTER (?about != obo:ARO_0000073) }
   }
 }
-GROUP BY ?model
-ORDER BY ?model
+ORDER BY ?model ?metric
