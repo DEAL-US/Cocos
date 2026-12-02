@@ -1,0 +1,811 @@
+@prefix amrf: <https://w3id.org/amrf/> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix dqv: <http://www.w3.org/ns/dqv#> .
+@prefix edam: <http://edamontology.org/> .
+@prefix oa: <http://www.w3.org/ns/oa#> .
+@prefix obo: <http://purl.obolibrary.org/obo/> .
+@prefix p-plan: <http://purl.org/net/p-plan#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix schema: <https://schema.org/> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<https://gin.us.es/cocos/processes/1/> a schema:Dataset ;
+    prov:wasAttributedTo <https://gin.us.es/cocos/processes/1/#user> ;
+    schema:hasPart <https://gin.us.es/cocos/processes/1/#file-1-r1>,
+        <https://gin.us.es/cocos/processes/1/#file-13-predictions>,
+        <https://gin.us.es/cocos/processes/1/#file-14-tool_output>,
+        <https://gin.us.es/cocos/processes/1/#file-17-annotation>,
+        <https://gin.us.es/cocos/processes/1/#file-17-genes>,
+        <https://gin.us.es/cocos/processes/1/#file-18-predictions>,
+        <https://gin.us.es/cocos/processes/1/#file-19-predictions>,
+        <https://gin.us.es/cocos/processes/1/#file-2-r2>,
+        <https://gin.us.es/cocos/processes/1/#file-20-predictions>,
+        <https://gin.us.es/cocos/processes/1/#file-7-assembly> ;
+    schema:identifier "1" ;
+    schema:name "K. pneumoniae" ;
+    schema:taxonomicRange obo:NCBITaxon_573 .
+
+<https://gin.us.es/cocos/processes/1/#task-10-trust-amikacin> a dqv:QualityAnnotation ;
+    rdfs:label "Trust of the prediction of amikacin by base_bakta_50"@en ;
+    obo:IAO_0000136 obo:ARO_0000013 ;
+    oa:hasBody [ a oa:TextualBody ;
+            rdf:value "With reservations"@en ;
+            oa:hasPurpose oa:assessing ],
+        [ a oa:TextualBody ;
+            dcterms:identifier "species" ;
+            dcterms:type "for" ;
+            rdf:value "The model was built for Bacteria, which includes Klebsiella pneumoniae."@en ],
+        [ a oa:TextualBody ;
+            dcterms:identifier "class_balance" ;
+            dcterms:type "caution" ;
+            rdf:value "Only 8% of its isolates for amikacin were resistant: it had few resistant ones."@en ],
+        [ a oa:TextualBody ;
+            dcterms:identifier "annotation_origin" ;
+            dcterms:type "for" ;
+            rdf:value "Cocos annotated the input itself, so it knows which software it used."@en ],
+        [ a oa:TextualBody ;
+            dcterms:identifier "same_annotation" ;
+            dcterms:type "caution" ;
+            rdf:value "The input was annotated with Bakta 1.12.1 and Bakta database 6.0 (light), and the data of the model with Bakta 1.9.4 and Bakta database (full)."@en ],
+        [ a oa:TextualBody ;
+            dcterms:identifier "weights" ;
+            dcterms:type "for" ;
+            rdf:value "The weights used for amikacin are the ones the model declares (same SHA-256)."@en ],
+        [ a oa:TextualBody ;
+            dcterms:identifier "model_quality" ;
+            dcterms:type "for" ;
+            rdf:value "The model has an F1 score of 0.71 on its test data."@en ],
+        [ a oa:TextualBody ;
+            dcterms:identifier "species_isolates" ;
+            dcterms:type "for" ;
+            rdf:value "The model had 387 isolates of Klebsiella pneumoniae for amikacin."@en ],
+        [ a oa:TextualBody ;
+            dcterms:identifier "antibiotic_isolates" ;
+            dcterms:type "for" ;
+            rdf:value "The model had 7,288 isolates with a known susceptibility to amikacin."@en ] ;
+    oa:hasTarget <https://gin.us.es/cocos/processes/1/#task-10-result-amikacin> ;
+    oa:motivatedBy dqv:qualityAssessment .
+
+<https://gin.us.es/cocos/processes/1/#task-10-trust-cefotaxime> a dqv:QualityAnnotation ;
+    rdfs:label "Trust of the prediction of cefotaxime by base_bakta_50"@en ;
+    obo:IAO_0000136 obo:ARO_3000645 ;
+    oa:hasBody [ a oa:TextualBody ;
+            dcterms:identifier "same_annotation" ;
+            dcterms:type "caution" ;
+            rdf:value "The input was annotated with Bakta 1.12.1 and Bakta database 6.0 (light), and the data of the model with Bakta 1.9.4 and Bakta database (full)."@en ],
+        [ a oa:TextualBody ;
+            dcterms:identifier "antibiotic_isolates" ;
+            dcterms:type "for" ;
+            rdf:value "The model had 1,845 isolates with a known susceptibility to cefotaxime."@en ],
+        [ a oa:TextualBody ;
+            rdf:value "With reservations"@en ;
+            oa:hasPurpose oa:assessing ],
+        [ a oa:TextualBody ;
+            dcterms:identifier "weights" ;
+            dcterms:type "for" ;
+            rdf:value "The weights used for cefotaxime are the ones the model declares (same SHA-256)."@en ],
+        [ a oa:TextualBody ;
+            dcterms:identifier "class_balance" ;
+            dcterms:type "for" ;
+            rdf:value "83.4% of its isolates for cefotaxime were resistant: it had examples of both."@en ],
+        [ a oa:TextualBody ;
+            dcterms:identifier "model_quality" ;
+            dcterms:type "for" ;
+            rdf:value "The model has an F1 score of 0.71 on its test data."@en ],
+        [ a oa:TextualBody ;
+            dcterms:identifier "annotation_origin" ;
+            dcterms:type "for" ;
+            rdf:value "Cocos annotated the input itself, so it knows which software it used."@en ],
+        [ a oa:TextualBody ;
+            dcterms:identifier "species_isolates" ;
+            dcterms:type "for" ;
+            rdf:value "The model had 342 isolates of Klebsiella pneumoniae for cefotaxime."@en ],
+        [ a oa:TextualBody ;
+            dcterms:identifier "species" ;
+            dcterms:type "for" ;
+            rdf:value "The model was built for Bacteria, which includes Klebsiella pneumoniae."@en ] ;
+    oa:hasTarget <https://gin.us.es/cocos/processes/1/#task-10-result-cefotaxime> ;
+    oa:motivatedBy dqv:qualityAssessment .
+
+<https://gin.us.es/cocos/processes/1/#task-10-trust-meropenem> a dqv:QualityAnnotation ;
+    rdfs:label "Trust of the prediction of meropenem by base_bakta_50"@en ;
+    obo:IAO_0000136 obo:ARO_0000073 ;
+    oa:hasBody [ a oa:TextualBody ;
+            dcterms:identifier "species" ;
+            dcterms:type "for" ;
+            rdf:value "The model was built for Bacteria, which includes Klebsiella pneumoniae."@en ],
+        [ a oa:TextualBody ;
+            dcterms:identifier "weights" ;
+            dcterms:type "for" ;
+            rdf:value "The weights used for meropenem are the ones the model declares (same SHA-256)."@en ],
+        [ a oa:TextualBody ;
+            rdf:value "With reservations"@en ;
+            oa:hasPurpose oa:assessing ],
+        [ a oa:TextualBody ;
+            dcterms:identifier "species_isolates" ;
+            dcterms:type "for" ;
+            rdf:value "The model had 445 isolates of Klebsiella pneumoniae for meropenem."@en ],
+        [ a oa:TextualBody ;
+            dcterms:identifier "model_quality" ;
+            dcterms:type "for" ;
+            rdf:value "The model has an F1 score of 0.71 on its test data."@en ],
+        [ a oa:TextualBody ;
+            dcterms:identifier "class_balance" ;
+            dcterms:type "caution" ;
+            rdf:value "Only 7.4% of its isolates for meropenem were resistant: it had few resistant ones."@en ],
+        [ a oa:TextualBody ;
+            dcterms:identifier "annotation_origin" ;
+            dcterms:type "for" ;
+            rdf:value "Cocos annotated the input itself, so it knows which software it used."@en ],
+        [ a oa:TextualBody ;
+            dcterms:identifier "same_annotation" ;
+            dcterms:type "caution" ;
+            rdf:value "The input was annotated with Bakta 1.12.1 and Bakta database 6.0 (light), and the data of the model with Bakta 1.9.4 and Bakta database (full)."@en ],
+        [ a oa:TextualBody ;
+            dcterms:identifier "antibiotic_isolates" ;
+            dcterms:type "for" ;
+            rdf:value "The model had 10,702 isolates with a known susceptibility to meropenem."@en ] ;
+    oa:hasTarget <https://gin.us.es/cocos/processes/1/#task-10-result-meropenem> ;
+    oa:motivatedBy dqv:qualityAssessment .
+
+<https://gin.us.es/cocos/processes/1/#task-11-trust-amikacin> a dqv:QualityAnnotation ;
+    rdfs:label "Trust of the prediction of amikacin by base_bakta_90"@en ;
+    obo:IAO_0000136 obo:ARO_0000013 ;
+    oa:hasBody [ a oa:TextualBody ;
+            dcterms:identifier "antibiotic_isolates" ;
+            dcterms:type "for" ;
+            rdf:value "The model had 7,288 isolates with a known susceptibility to amikacin."@en ],
+        [ a oa:TextualBody ;
+            dcterms:identifier "model_quality" ;
+            dcterms:type "caution" ;
+            rdf:value "The model has an F1 score of only 0.69 on its test data."@en ],
+        [ a oa:TextualBody ;
+            dcterms:identifier "annotation_origin" ;
+            dcterms:type "for" ;
+            rdf:value "Cocos annotated the input itself, so it knows which software it used."@en ],
+        [ a oa:TextualBody ;
+            dcterms:identifier "weights" ;
+            dcterms:type "for" ;
+            rdf:value "The weights used for amikacin are the ones the model declares (same SHA-256)."@en ],
+        [ a oa:TextualBody ;
+            rdf:value "With reservations"@en ;
+            oa:hasPurpose oa:assessing ],
+        [ a oa:TextualBody ;
+            dcterms:identifier "species" ;
+            dcterms:type "for" ;
+            rdf:value "The model was built for Bacteria, which includes Klebsiella pneumoniae."@en ],
+        [ a oa:TextualBody ;
+            dcterms:identifier "same_annotation" ;
+            dcterms:type "caution" ;
+            rdf:value "The input was annotated with Bakta 1.12.1 and Bakta database 6.0 (light), and the data of the model with Bakta 1.9.4 and Bakta database (full)."@en ],
+        [ a oa:TextualBody ;
+            dcterms:identifier "species_isolates" ;
+            dcterms:type "for" ;
+            rdf:value "The model had 387 isolates of Klebsiella pneumoniae for amikacin."@en ],
+        [ a oa:TextualBody ;
+            dcterms:identifier "class_balance" ;
+            dcterms:type "caution" ;
+            rdf:value "Only 8% of its isolates for amikacin were resistant: it had few resistant ones."@en ] ;
+    oa:hasTarget <https://gin.us.es/cocos/processes/1/#task-11-result-amikacin> ;
+    oa:motivatedBy dqv:qualityAssessment .
+
+<https://gin.us.es/cocos/processes/1/#task-11-trust-cefotaxime> a dqv:QualityAnnotation ;
+    rdfs:label "Trust of the prediction of cefotaxime by base_bakta_90"@en ;
+    obo:IAO_0000136 obo:ARO_3000645 ;
+    oa:hasBody [ a oa:TextualBody ;
+            dcterms:identifier "annotation_origin" ;
+            dcterms:type "for" ;
+            rdf:value "Cocos annotated the input itself, so it knows which software it used."@en ],
+        [ a oa:TextualBody ;
+            dcterms:identifier "antibiotic_isolates" ;
+            dcterms:type "for" ;
+            rdf:value "The model had 1,845 isolates with a known susceptibility to cefotaxime."@en ],
+        [ a oa:TextualBody ;
+            rdf:value "With reservations"@en ;
+            oa:hasPurpose oa:assessing ],
+        [ a oa:TextualBody ;
+            dcterms:identifier "weights" ;
+            dcterms:type "for" ;
+            rdf:value "The weights used for cefotaxime are the ones the model declares (same SHA-256)."@en ],
+        [ a oa:TextualBody ;
+            dcterms:identifier "same_annotation" ;
+            dcterms:type "caution" ;
+            rdf:value "The input was annotated with Bakta 1.12.1 and Bakta database 6.0 (light), and the data of the model with Bakta 1.9.4 and Bakta database (full)."@en ],
+        [ a oa:TextualBody ;
+            dcterms:identifier "model_quality" ;
+            dcterms:type "caution" ;
+            rdf:value "The model has an F1 score of only 0.69 on its test data."@en ],
+        [ a oa:TextualBody ;
+            dcterms:identifier "species" ;
+            dcterms:type "for" ;
+            rdf:value "The model was built for Bacteria, which includes Klebsiella pneumoniae."@en ],
+        [ a oa:TextualBody ;
+            dcterms:identifier "species_isolates" ;
+            dcterms:type "for" ;
+            rdf:value "The model had 342 isolates of Klebsiella pneumoniae for cefotaxime."@en ],
+        [ a oa:TextualBody ;
+            dcterms:identifier "class_balance" ;
+            dcterms:type "for" ;
+            rdf:value "83.4% of its isolates for cefotaxime were resistant: it had examples of both."@en ] ;
+    oa:hasTarget <https://gin.us.es/cocos/processes/1/#task-11-result-cefotaxime> ;
+    oa:motivatedBy dqv:qualityAssessment .
+
+<https://gin.us.es/cocos/processes/1/#task-11-trust-gentamicin> a dqv:QualityAnnotation ;
+    rdfs:label "Trust of the prediction of gentamicin by base_bakta_90"@en ;
+    obo:IAO_0000136 obo:ARO_3007382 ;
+    oa:hasBody [ a oa:TextualBody ;
+            rdf:value "With reservations"@en ;
+            oa:hasPurpose oa:assessing ],
+        [ a oa:TextualBody ;
+            dcterms:identifier "antibiotic_isolates" ;
+            dcterms:type "for" ;
+            rdf:value "The model had 19,392 isolates with a known susceptibility to gentamicin."@en ],
+        [ a oa:TextualBody ;
+            dcterms:identifier "weights" ;
+            dcterms:type "for" ;
+            rdf:value "The weights used for gentamicin are the ones the model declares (same SHA-256)."@en ],
+        [ a oa:TextualBody ;
+            dcterms:identifier "same_annotation" ;
+            dcterms:type "caution" ;
+            rdf:value "The input was annotated with Bakta 1.12.1 and Bakta database 6.0 (light), and the data of the model with Bakta 1.9.4 and Bakta database (full)."@en ],
+        [ a oa:TextualBody ;
+            dcterms:identifier "annotation_origin" ;
+            dcterms:type "for" ;
+            rdf:value "Cocos annotated the input itself, so it knows which software it used."@en ],
+        [ a oa:TextualBody ;
+            dcterms:identifier "model_quality" ;
+            dcterms:type "caution" ;
+            rdf:value "The model has an F1 score of only 0.69 on its test data."@en ],
+        [ a oa:TextualBody ;
+            dcterms:identifier "species_isolates" ;
+            dcterms:type "for" ;
+            rdf:value "The model had 411 isolates of Klebsiella pneumoniae for gentamicin."@en ],
+        [ a oa:TextualBody ;
+            dcterms:identifier "class_balance" ;
+            dcterms:type "for" ;
+            rdf:value "14.6% of its isolates for gentamicin were resistant: it had examples of both."@en ],
+        [ a oa:TextualBody ;
+            dcterms:identifier "species" ;
+            dcterms:type "for" ;
+            rdf:value "The model was built for Bacteria, which includes Klebsiella pneumoniae."@en ] ;
+    oa:hasTarget <https://gin.us.es/cocos/processes/1/#task-11-result-gentamicin> ;
+    oa:motivatedBy dqv:qualityAssessment .
+
+<https://gin.us.es/cocos/processes/1/#task-12-trust-meropenem> a dqv:QualityAnnotation ;
+    rdfs:label "Trust of the prediction of meropenem by demo_carbapenemase"@en ;
+    obo:IAO_0000136 obo:ARO_0000073 ;
+    oa:hasBody [ a oa:TextualBody ;
+            rdf:value "High"@en ;
+            oa:hasPurpose oa:assessing ],
+        [ a oa:TextualBody ;
+            dcterms:identifier "inferred_from_class" ;
+            dcterms:type "for" ;
+            rdf:value "The tool gave this verdict for meropenem itself."@en ],
+        [ a oa:TextualBody ;
+            dcterms:identifier "species" ;
+            dcterms:type "for" ;
+            rdf:value "The model was built for Klebsiella, which includes Klebsiella pneumoniae."@en ] ;
+    oa:hasTarget <https://gin.us.es/cocos/processes/1/#task-12-result-meropenem> ;
+    oa:motivatedBy dqv:qualityAssessment .
+
+<https://gin.us.es/cocos/processes/1/#task-5-trust-amikacin> a dqv:QualityAnnotation ;
+    rdfs:label "Trust of the prediction of amikacin by amrfinderplus"@en ;
+    obo:IAO_0000136 obo:ARO_0000013 ;
+    oa:hasBody [ a oa:TextualBody ;
+            dcterms:identifier "species" ;
+            dcterms:type "for" ;
+            rdf:value "The model was built for Bacteria, which includes Klebsiella pneumoniae."@en ],
+        [ a oa:TextualBody ;
+            rdf:value "High"@en ;
+            oa:hasPurpose oa:assessing ],
+        [ a oa:TextualBody ;
+            dcterms:identifier "inferred_from_class" ;
+            dcterms:type "for" ;
+            rdf:value "The tool gave this verdict for amikacin itself."@en ] ;
+    oa:hasTarget <https://gin.us.es/cocos/processes/1/#task-5-result-amikacin> ;
+    oa:motivatedBy dqv:qualityAssessment .
+
+<https://gin.us.es/cocos/processes/1/#task-5-trust-cefotaxime> a dqv:QualityAnnotation ;
+    rdfs:label "Trust of the prediction of cefotaxime by amrfinderplus"@en ;
+    obo:IAO_0000136 obo:ARO_3000645 ;
+    oa:hasBody [ a oa:TextualBody ;
+            rdf:value "With reservations"@en ;
+            oa:hasPurpose oa:assessing ],
+        [ a oa:TextualBody ;
+            dcterms:identifier "species" ;
+            dcterms:type "for" ;
+            rdf:value "The model was built for Bacteria, which includes Klebsiella pneumoniae."@en ],
+        [ a oa:TextualBody ;
+            dcterms:identifier "inferred_from_class" ;
+            dcterms:type "caution" ;
+            rdf:value "The verdict comes from what the tool found for cephalosporin, beta-lactam antibiotic, not for cefotaxime itself."@en ] ;
+    oa:hasTarget <https://gin.us.es/cocos/processes/1/#task-5-result-cefotaxime> ;
+    oa:motivatedBy dqv:qualityAssessment .
+
+<https://gin.us.es/cocos/processes/1/#task-5-trust-gentamicin> a dqv:QualityAnnotation ;
+    rdfs:label "Trust of the prediction of gentamicin by amrfinderplus"@en ;
+    obo:IAO_0000136 obo:ARO_3007382 ;
+    oa:hasBody [ a oa:TextualBody ;
+            dcterms:identifier "inferred_from_class" ;
+            dcterms:type "for" ;
+            rdf:value "The tool gave this verdict for gentamicin itself."@en ],
+        [ a oa:TextualBody ;
+            rdf:value "High"@en ;
+            oa:hasPurpose oa:assessing ],
+        [ a oa:TextualBody ;
+            dcterms:identifier "species" ;
+            dcterms:type "for" ;
+            rdf:value "The model was built for Bacteria, which includes Klebsiella pneumoniae."@en ] ;
+    oa:hasTarget <https://gin.us.es/cocos/processes/1/#task-5-result-gentamicin> ;
+    oa:motivatedBy dqv:qualityAssessment .
+
+<https://gin.us.es/cocos/processes/1/#task-5-trust-meropenem> a dqv:QualityAnnotation ;
+    rdfs:label "Trust of the prediction of meropenem by amrfinderplus"@en ;
+    obo:IAO_0000136 obo:ARO_0000073 ;
+    oa:hasBody [ a oa:TextualBody ;
+            dcterms:identifier "inferred_from_class" ;
+            dcterms:type "caution" ;
+            rdf:value "The verdict comes from what the tool found for carbapenem, beta-lactam antibiotic, not for meropenem itself."@en ],
+        [ a oa:TextualBody ;
+            rdf:value "With reservations"@en ;
+            oa:hasPurpose oa:assessing ],
+        [ a oa:TextualBody ;
+            dcterms:identifier "species" ;
+            dcterms:type "for" ;
+            rdf:value "The model was built for Bacteria, which includes Klebsiella pneumoniae."@en ] ;
+    oa:hasTarget <https://gin.us.es/cocos/processes/1/#task-5-result-meropenem> ;
+    oa:motivatedBy dqv:qualityAssessment .
+
+<https://doi.org/10.5281/zenodo.14916843> a prov:Entity ;
+    rdfs:label "Bakta database 6.0 (light)" ;
+    schema:datePublished "2025-02-24"^^xsd:date ;
+    schema:name "Bakta database" ;
+    schema:version "6.0" .
+
+<https://gin.us.es/cocos/processes/1/#file-13-predictions> a schema:DataDownload ;
+    prov:wasGeneratedBy <https://gin.us.es/cocos/processes/1/#task-5> ;
+    schema:additionalType edam:data_2048 ;
+    schema:contentUrl <https://gin.us.es/cocos/processes/1/files/13/> ;
+    schema:encodingFormat edam:format_3752 ;
+    schema:identifier "13" ;
+    schema:name "predictions" ;
+    schema:sha256 "f77318abcacf78d59a2207ef16b688f9587dad4354f5bd36fea38e55f1fda3de" .
+
+<https://gin.us.es/cocos/processes/1/#file-14-tool_output> a schema:DataDownload ;
+    prov:wasGeneratedBy <https://gin.us.es/cocos/processes/1/#task-5> ;
+    schema:additionalType edam:data_2048 ;
+    schema:contentUrl <https://gin.us.es/cocos/processes/1/files/14/> ;
+    schema:encodingFormat edam:format_3475 ;
+    schema:identifier "14" ;
+    schema:name "tool_output" ;
+    schema:sha256 "d042210d3b0f2e08ca76e0cccdb99ccf7bd07f974bdbec42c4fc021e1de0aea6" .
+
+<https://gin.us.es/cocos/processes/1/#file-18-predictions> a schema:DataDownload ;
+    prov:wasGeneratedBy <https://gin.us.es/cocos/processes/1/#task-10> ;
+    schema:additionalType edam:data_2048 ;
+    schema:contentUrl <https://gin.us.es/cocos/processes/1/files/18/> ;
+    schema:encodingFormat edam:format_3752 ;
+    schema:identifier "18" ;
+    schema:name "predictions" ;
+    schema:sha256 "57e4ed2000a280e0e6fd3588c373ad058743bf68a7797381f21a460ff4f04395" .
+
+<https://gin.us.es/cocos/processes/1/#file-19-predictions> a schema:DataDownload ;
+    prov:wasGeneratedBy <https://gin.us.es/cocos/processes/1/#task-11> ;
+    schema:additionalType edam:data_2048 ;
+    schema:contentUrl <https://gin.us.es/cocos/processes/1/files/19/> ;
+    schema:encodingFormat edam:format_3752 ;
+    schema:identifier "19" ;
+    schema:name "predictions" ;
+    schema:sha256 "df594f2d52299ce6ddd1f8d4dc2132d921e14881462e96d836693070ee461d59" .
+
+<https://gin.us.es/cocos/processes/1/#file-20-predictions> a schema:DataDownload ;
+    prov:wasGeneratedBy <https://gin.us.es/cocos/processes/1/#task-12> ;
+    schema:additionalType edam:data_2048 ;
+    schema:contentUrl <https://gin.us.es/cocos/processes/1/files/20/> ;
+    schema:encodingFormat edam:format_3752 ;
+    schema:identifier "20" ;
+    schema:name "predictions" ;
+    schema:sha256 "f8b47be9109d52d611d468cb81fdd264c41e596850bce29d279da6a1c8f16ab6" .
+
+<https://gin.us.es/cocos/processes/1/#model-amrfinderplus-4.2.7> a prov:SoftwareAgent ;
+    rdfs:label "amrfinderplus 4.2.7" ;
+    prov:specializationOf <https://w3id.org/cocos/model/amrfinderplus> ;
+    schema:name "amrfinderplus" ;
+    schema:softwareVersion "4.2.7" .
+
+<https://gin.us.es/cocos/processes/1/#model-base-bakta-50-1.0.0> a prov:SoftwareAgent ;
+    rdfs:label "base_bakta_50 1.0.0" ;
+    prov:specializationOf <https://w3id.org/cocos/model/base_bakta_50> ;
+    schema:name "base_bakta_50" ;
+    schema:softwareVersion "1.0.0" .
+
+<https://gin.us.es/cocos/processes/1/#model-base-bakta-90-1.0.0> a prov:SoftwareAgent ;
+    rdfs:label "base_bakta_90 1.0.0" ;
+    prov:specializationOf <https://w3id.org/cocos/model/base_bakta_90> ;
+    schema:name "base_bakta_90" ;
+    schema:softwareVersion "1.0.0" .
+
+<https://gin.us.es/cocos/processes/1/#model-demo-carbapenemase-0.1.0> a prov:SoftwareAgent ;
+    rdfs:label "demo_carbapenemase 0.1.0" ;
+    prov:specializationOf <https://w3id.org/cocos/model/demo_carbapenemase> ;
+    schema:name "demo_carbapenemase" ;
+    schema:softwareVersion "0.1.0" .
+
+<https://gin.us.es/cocos/processes/1/#plan-run1_amrfinderplus> a p-plan:Step ;
+    dcterms:type <https://w3id.org/cocos/model/amrfinderplus> ;
+    p-plan:isPrecededBy <https://gin.us.es/cocos/processes/1/#plan-n1> ;
+    p-plan:isStepOfPlan <https://gin.us.es/cocos/processes/1/#plan> .
+
+<https://gin.us.es/cocos/processes/1/#plan-run1_base_bakta_50> a p-plan:Step ;
+    dcterms:type <https://w3id.org/cocos/model/base_bakta_50> ;
+    p-plan:isPrecededBy <https://gin.us.es/cocos/processes/1/#plan-run1_step3> ;
+    p-plan:isStepOfPlan <https://gin.us.es/cocos/processes/1/#plan> .
+
+<https://gin.us.es/cocos/processes/1/#plan-run1_base_bakta_90> a p-plan:Step ;
+    dcterms:type <https://w3id.org/cocos/model/base_bakta_90> ;
+    p-plan:isPrecededBy <https://gin.us.es/cocos/processes/1/#plan-run1_step3> ;
+    p-plan:isStepOfPlan <https://gin.us.es/cocos/processes/1/#plan> .
+
+<https://gin.us.es/cocos/processes/1/#plan-run1_demo_carbapenemase> a p-plan:Step ;
+    dcterms:type <https://w3id.org/cocos/model/demo_carbapenemase> ;
+    p-plan:isPrecededBy <https://gin.us.es/cocos/processes/1/#plan-run1_step3> ;
+    p-plan:isStepOfPlan <https://gin.us.es/cocos/processes/1/#plan> .
+
+<https://gin.us.es/cocos/processes/1/#software-amrrules-1.0.1> a prov:SoftwareAgent ;
+    rdfs:label "AMRrules 1.0.1" ;
+    schema:name "AMRrules" ;
+    schema:softwareVersion "1.0.1" .
+
+<https://gin.us.es/cocos/processes/1/#software-bakta-1.12.1> a prov:SoftwareAgent ;
+    rdfs:label "Bakta 1.12.1" ;
+    prov:specializationOf <https://bio.tools/bakta> ;
+    schema:name "Bakta" ;
+    schema:softwareVersion "1.12.1" .
+
+<https://gin.us.es/cocos/processes/1/#software-spades-4.3.0> a prov:SoftwareAgent ;
+    rdfs:label "SPAdes 4.3.0" ;
+    prov:specializationOf <https://bio.tools/spades> ;
+    schema:name "SPAdes" ;
+    schema:softwareVersion "4.3.0" .
+
+<https://gin.us.es/cocos/processes/1/#task-1> a prov:Activity,
+        schema:Action ;
+    p-plan:correspondsToStep <https://gin.us.es/cocos/processes/1/#plan-n1> ;
+    prov:endedAtTime "2026-12-01T14:50:45.251506+00:00"^^xsd:dateTime ;
+    prov:startedAtTime "2026-12-01T14:09:43.349325+00:00"^^xsd:dateTime ;
+    prov:used <https://gin.us.es/cocos/processes/1/#file-1-r1>,
+        <https://gin.us.es/cocos/processes/1/#file-2-r2> ;
+    prov:wasAssociatedWith <https://gin.us.es/cocos/processes/1/#software-cocos-0.3.0-dev>,
+        <https://gin.us.es/cocos/processes/1/#software-spades-4.3.0>,
+        <https://gin.us.es/cocos/processes/1/#user>,
+        <https://w3id.org/cocos/step/assembly_illumina> ;
+    schema:actionStatus schema:CompletedActionStatus ;
+    schema:name "Assembly · Illumina" .
+
+<https://gin.us.es/cocos/processes/1/#task-10-result-amikacin> a prov:Entity ;
+    rdfs:label "Result about amikacin"@en ;
+    obo:IAO_0000136 obo:ARO_0000013 ;
+    prov:wasGeneratedBy <https://gin.us.es/cocos/processes/1/#task-10> ;
+    schema:value 0.6069 .
+
+<https://gin.us.es/cocos/processes/1/#task-10-result-cefotaxime> a prov:Entity ;
+    rdfs:label "Result about cefotaxime"@en ;
+    obo:IAO_0000136 obo:ARO_3000645 ;
+    prov:wasGeneratedBy <https://gin.us.es/cocos/processes/1/#task-10> ;
+    schema:value 0.8975 .
+
+<https://gin.us.es/cocos/processes/1/#task-10-result-meropenem> a prov:Entity ;
+    rdfs:label "Result about meropenem"@en ;
+    obo:IAO_0000136 obo:ARO_0000073 ;
+    prov:wasGeneratedBy <https://gin.us.es/cocos/processes/1/#task-10> ;
+    schema:value 0.6344 .
+
+<https://gin.us.es/cocos/processes/1/#task-11-result-amikacin> a prov:Entity ;
+    rdfs:label "Result about amikacin"@en ;
+    obo:IAO_0000136 obo:ARO_0000013 ;
+    prov:wasGeneratedBy <https://gin.us.es/cocos/processes/1/#task-11> ;
+    schema:value 0.3978 .
+
+<https://gin.us.es/cocos/processes/1/#task-11-result-cefotaxime> a prov:Entity ;
+    rdfs:label "Result about cefotaxime"@en ;
+    obo:IAO_0000136 obo:ARO_3000645 ;
+    prov:wasGeneratedBy <https://gin.us.es/cocos/processes/1/#task-11> ;
+    schema:value 0.4932 .
+
+<https://gin.us.es/cocos/processes/1/#task-11-result-gentamicin> a prov:Entity ;
+    rdfs:label "Result about gentamicin"@en ;
+    obo:IAO_0000136 obo:ARO_3007382 ;
+    prov:wasGeneratedBy <https://gin.us.es/cocos/processes/1/#task-11> ;
+    schema:value 0.4085 .
+
+<https://gin.us.es/cocos/processes/1/#task-12-result-meropenem> a obo:NCIT_C85562,
+        prov:Entity ;
+    rdfs:label "Result about meropenem"@en ;
+    obo:IAO_0000136 obo:ARO_0000073 ;
+    prov:wasDerivedFrom <https://gin.us.es/cocos/processes/1/#task-12-result-meropenem-evidence-1> ;
+    prov:wasGeneratedBy <https://gin.us.es/cocos/processes/1/#task-12> .
+
+<https://gin.us.es/cocos/processes/1/#task-12-result-meropenem-evidence-1> a prov:Entity ;
+    schema:name "blaNDM-1" .
+
+<https://gin.us.es/cocos/processes/1/#task-5-result-amikacin> a obo:NCIT_C85562,
+        prov:Entity ;
+    rdfs:label "Result about amikacin"@en ;
+    obo:IAO_0000136 obo:ARO_0000013 ;
+    prov:wasDerivedFrom <https://gin.us.es/cocos/processes/1/#task-5-result-amikacin-evidence-1> ;
+    prov:wasGeneratedBy <https://gin.us.es/cocos/processes/1/#task-5> .
+
+<https://gin.us.es/cocos/processes/1/#task-5-result-amikacin-evidence-1> a prov:Entity ;
+    rdfs:seeAlso <https://www.ncbi.nlm.nih.gov/protein/WP_032488579.1> ;
+    schema:name "aac(6')-Ib3" .
+
+<https://gin.us.es/cocos/processes/1/#task-5-result-aro-0000020> a obo:NCIT_C206382,
+        prov:Entity ;
+    rdfs:label "Result about ARO:0000020"@en ;
+    obo:IAO_0000136 obo:ARO_0000020 ;
+    prov:wasDerivedFrom <https://gin.us.es/cocos/processes/1/#task-5-result-aro-0000020-evidence-1>,
+        <https://gin.us.es/cocos/processes/1/#task-5-result-aro-0000020-evidence-2> ;
+    prov:wasGeneratedBy <https://gin.us.es/cocos/processes/1/#task-5> .
+
+<https://gin.us.es/cocos/processes/1/#task-5-result-aro-0000020-evidence-1> a prov:Entity ;
+    rdfs:seeAlso <https://www.ncbi.nlm.nih.gov/protein/WP_004201164.1> ;
+    schema:name "blaNDM-1" .
+
+<https://gin.us.es/cocos/processes/1/#task-5-result-aro-0000020-evidence-2> a prov:Entity ;
+    rdfs:seeAlso <https://www.ncbi.nlm.nih.gov/protein/WP_004141771.1> ;
+    schema:name "ompK35_Q92Ter" .
+
+<https://gin.us.es/cocos/processes/1/#task-5-result-aro-0000032> a obo:NCIT_C206382,
+        prov:Entity ;
+    rdfs:label "Result about ARO:0000032"@en ;
+    obo:IAO_0000136 obo:ARO_0000032 ;
+    prov:wasDerivedFrom <https://gin.us.es/cocos/processes/1/#task-5-result-aro-0000032-evidence-1>,
+        <https://gin.us.es/cocos/processes/1/#task-5-result-aro-0000032-evidence-2>,
+        <https://gin.us.es/cocos/processes/1/#task-5-result-aro-0000032-evidence-3> ;
+    prov:wasGeneratedBy <https://gin.us.es/cocos/processes/1/#task-5> .
+
+<https://gin.us.es/cocos/processes/1/#task-5-result-aro-0000032-evidence-1> a prov:Entity ;
+    rdfs:seeAlso <https://www.ncbi.nlm.nih.gov/protein/WP_000239590.1> ;
+    schema:name "blaCTX-M-15" .
+
+<https://gin.us.es/cocos/processes/1/#task-5-result-aro-0000032-evidence-2> a prov:Entity ;
+    rdfs:seeAlso <https://www.ncbi.nlm.nih.gov/protein/WP_015058212.1> ;
+    schema:name "blaCMY-6" .
+
+<https://gin.us.es/cocos/processes/1/#task-5-result-aro-0000032-evidence-3> a prov:Entity ;
+    rdfs:seeAlso <https://www.ncbi.nlm.nih.gov/protein/WP_001334766.1> ;
+    schema:name "blaOXA-1" .
+
+<https://gin.us.es/cocos/processes/1/#task-5-result-aro-3000007-evidence-1> a prov:Entity ;
+    rdfs:seeAlso <https://www.ncbi.nlm.nih.gov/protein/WP_000027057.1> ;
+    schema:name "blaTEM-1" .
+
+<https://gin.us.es/cocos/processes/1/#task-5-result-cefotaxime> a obo:NCIT_C206382,
+        prov:Entity ;
+    rdfs:label "Result about cefotaxime"@en ;
+    obo:IAO_0000136 obo:ARO_3000645 ;
+    prov:wasDerivedFrom <https://gin.us.es/cocos/processes/1/#task-5-result-aro-0000032>,
+        <https://gin.us.es/cocos/processes/1/#task-5-result-aro-3000007> ;
+    prov:wasGeneratedBy <https://gin.us.es/cocos/processes/1/#task-5> .
+
+<https://gin.us.es/cocos/processes/1/#task-5-result-gentamicin> a obo:NCIT_C85562,
+        prov:Entity ;
+    rdfs:label "Result about gentamicin"@en ;
+    obo:IAO_0000136 obo:ARO_3007382 ;
+    prov:wasDerivedFrom <https://gin.us.es/cocos/processes/1/#task-5-result-gentamicin-evidence-1> ;
+    prov:wasGeneratedBy <https://gin.us.es/cocos/processes/1/#task-5> .
+
+<https://gin.us.es/cocos/processes/1/#task-5-result-gentamicin-evidence-1> a prov:Entity ;
+    rdfs:seeAlso <https://www.ncbi.nlm.nih.gov/protein/WP_000557452.1> ;
+    schema:name "aac(3)-IIe" .
+
+<https://gin.us.es/cocos/processes/1/#task-5-result-meropenem> a obo:NCIT_C206382,
+        prov:Entity ;
+    rdfs:label "Result about meropenem"@en ;
+    obo:IAO_0000136 obo:ARO_0000073 ;
+    prov:wasDerivedFrom <https://gin.us.es/cocos/processes/1/#task-5-result-aro-0000020>,
+        <https://gin.us.es/cocos/processes/1/#task-5-result-aro-3000007> ;
+    prov:wasGeneratedBy <https://gin.us.es/cocos/processes/1/#task-5> .
+
+<https://gin.us.es/cocos/processes/1/#task-6> a prov:Activity,
+        schema:Action ;
+    p-plan:correspondsToStep <https://gin.us.es/cocos/processes/1/#plan-run1_step2> ;
+    prov:endedAtTime "2026-12-01T17:17:55.457227+00:00"^^xsd:dateTime ;
+    prov:startedAtTime "2026-12-01T17:09:54.161115+00:00"^^xsd:dateTime ;
+    prov:used <https://doi.org/10.5281/zenodo.14916843>,
+        <https://gin.us.es/cocos/processes/1/#database-amrfinderplus-database-2026-10-29.1>,
+        <https://gin.us.es/cocos/processes/1/#file-7-assembly> ;
+    prov:wasAssociatedWith <https://gin.us.es/cocos/processes/1/#software-amrfinderplus-4.2.7>,
+        <https://gin.us.es/cocos/processes/1/#software-bakta-1.12.1>,
+        <https://gin.us.es/cocos/processes/1/#software-cocos-0.3.0-dev>,
+        <https://gin.us.es/cocos/processes/1/#user>,
+        <https://w3id.org/cocos/step/bakta_annotation> ;
+    schema:actionStatus schema:CompletedActionStatus ;
+    schema:name "Annotation" .
+
+<https://gin.us.es/cocos/processes/1/#task-9> a prov:Activity,
+        schema:Action ;
+    p-plan:correspondsToStep <https://gin.us.es/cocos/processes/1/#plan-run1_step3> ;
+    prov:endedAtTime "2026-12-01T17:18:06.516066+00:00"^^xsd:dateTime ;
+    prov:startedAtTime "2026-12-01T17:17:55.937057+00:00"^^xsd:dateTime ;
+    prov:used <https://gin.us.es/cocos/processes/1/#file-17-annotation> ;
+    prov:wasAssociatedWith <https://gin.us.es/cocos/processes/1/#software-cocos-0.3.0-dev>,
+        <https://gin.us.es/cocos/processes/1/#user>,
+        <https://w3id.org/cocos/step/extract_bakta_json> ;
+    schema:actionStatus schema:CompletedActionStatus ;
+    schema:name "Gene extraction · Bakta JSON" .
+
+<https://gin.us.es/cocos/processes/1/#weights-11cff160ba7160e8> a prov:Entity ;
+    rdfs:label "base_bakta_90 weights for cefotaxime" ;
+    schema:sha256 "11cff160ba7160e8c2d4f5ce02ff7e48f1f1ea305589984fbfc3cb26548c2326" .
+
+<https://gin.us.es/cocos/processes/1/#weights-37b87b6efdb51937> a prov:Entity ;
+    rdfs:label "base_bakta_50 weights for cefotaxime" ;
+    schema:sha256 "37b87b6efdb51937f5a2a435d56671abb433b31130b5f2529441eb7f824d6dcd" .
+
+<https://gin.us.es/cocos/processes/1/#weights-4bb42a660d0ceed7> a prov:Entity ;
+    rdfs:label "base_bakta_50 weights for meropenem" ;
+    schema:sha256 "4bb42a660d0ceed73d64615ac4e0753c9187fc2b71327ec5b5b82564fa916067" .
+
+<https://gin.us.es/cocos/processes/1/#weights-50a26f0e4951c18a> a prov:Entity ;
+    rdfs:label "base_bakta_90 weights for amikacin" ;
+    schema:sha256 "50a26f0e4951c18a48edb873cfa063704c7f69bf9d845b74bdce1394f5b1580e" .
+
+<https://gin.us.es/cocos/processes/1/#weights-6d9d0bbd65656b71> a prov:Entity ;
+    rdfs:label "base_bakta_50 weights for amikacin" ;
+    schema:sha256 "6d9d0bbd65656b7145d4d5e71205a09152bec907cc12502ff7548d1a512b67a9" .
+
+<https://gin.us.es/cocos/processes/1/#weights-a8d1726e7904b6ce> a prov:Entity ;
+    rdfs:label "base_bakta_90 weights for gentamicin" ;
+    schema:sha256 "a8d1726e7904b6cef16e3b7da3031354076addabba90aa2c0c785a1cc0c4d1e0" .
+
+<https://gin.us.es/cocos/processes/1/#database-amrfinderplus-database-2026-10-29.1> a prov:Entity ;
+    rdfs:label "AMRFinderPlus database 2026-10-29.1" ;
+    schema:name "AMRFinderPlus database" ;
+    schema:version "2026-10-29.1" .
+
+<https://gin.us.es/cocos/processes/1/#file-1-r1> a schema:DataDownload ;
+    prov:wasAttributedTo <https://gin.us.es/cocos/processes/1/#user> ;
+    schema:additionalType edam:data_3494 ;
+    schema:contentUrl <https://gin.us.es/cocos/processes/1/files/1/> ;
+    schema:encodingFormat edam:format_1930 ;
+    schema:identifier "1" ;
+    schema:measurementTechnique obo:NCIT_C146817 ;
+    schema:name "r1" ;
+    schema:sha256 "6460b8523f625684636eceb6921d988b9a22553299cdf7e6a11638202820f2ee" .
+
+<https://gin.us.es/cocos/processes/1/#file-17-annotation> a schema:DataDownload ;
+    prov:wasGeneratedBy <https://gin.us.es/cocos/processes/1/#task-6> ;
+    schema:additionalType edam:data_1270 ;
+    schema:contentUrl <https://gin.us.es/cocos/processes/1/files/17/> ;
+    schema:encodingFormat amrf:BaktaJSON ;
+    schema:identifier "17" ;
+    schema:name "annotation" ;
+    schema:sha256 "a995c262ce51d79e7bcf749cf847240f3ffcf31fcb99ef2fbc3d22d172f57600" .
+
+<https://gin.us.es/cocos/processes/1/#file-2-r2> a schema:DataDownload ;
+    prov:wasAttributedTo <https://gin.us.es/cocos/processes/1/#user> ;
+    schema:additionalType edam:data_3494 ;
+    schema:contentUrl <https://gin.us.es/cocos/processes/1/files/2/> ;
+    schema:encodingFormat edam:format_1930 ;
+    schema:identifier "2" ;
+    schema:measurementTechnique obo:NCIT_C146817 ;
+    schema:name "r2" ;
+    schema:sha256 "3bd0d629718bd6a1a914bc919e2d6f56ef423927a1727952201cac041b615c3a" .
+
+<https://gin.us.es/cocos/processes/1/#plan-run1_step2> a p-plan:Step ;
+    dcterms:type <https://w3id.org/cocos/step/bakta_annotation> ;
+    p-plan:isPrecededBy <https://gin.us.es/cocos/processes/1/#plan-n1> ;
+    p-plan:isStepOfPlan <https://gin.us.es/cocos/processes/1/#plan> .
+
+<https://gin.us.es/cocos/processes/1/#software-amrfinderplus-4.2.7> a prov:SoftwareAgent ;
+    rdfs:label "AMRFinderPlus 4.2.7" ;
+    prov:specializationOf <https://bio.tools/amrfinderplus> ;
+    schema:name "AMRFinderPlus" ;
+    schema:softwareVersion "4.2.7" .
+
+<https://gin.us.es/cocos/processes/1/#task-12> a prov:Activity,
+        schema:Action ;
+    p-plan:correspondsToStep <https://gin.us.es/cocos/processes/1/#plan-run1_demo_carbapenemase> ;
+    prov:endedAtTime "2026-12-01T17:18:08.719772+00:00"^^xsd:dateTime ;
+    prov:startedAtTime "2026-12-01T17:18:08.526891+00:00"^^xsd:dateTime ;
+    prov:used <https://gin.us.es/cocos/processes/1/#file-17-genes> ;
+    prov:wasAssociatedWith <https://gin.us.es/cocos/processes/1/#model-demo-carbapenemase-0.1.0>,
+        <https://gin.us.es/cocos/processes/1/#software-cocos-0.3.0-dev>,
+        <https://gin.us.es/cocos/processes/1/#user>,
+        <https://w3id.org/cocos/model/demo_carbapenemase> ;
+    schema:actionStatus schema:CompletedActionStatus ;
+    schema:name "Demo: carbapenemase genes (not for clinical use)" .
+
+<https://gin.us.es/cocos/processes/1/#task-5-result-aro-3000007> a obo:NCIT_C206382,
+        prov:Entity ;
+    rdfs:label "Result about ARO:3000007"@en ;
+    obo:IAO_0000136 obo:ARO_3000007 ;
+    prov:wasDerivedFrom <https://gin.us.es/cocos/processes/1/#task-5-result-aro-3000007-evidence-1> ;
+    prov:wasGeneratedBy <https://gin.us.es/cocos/processes/1/#task-5> .
+
+<https://gin.us.es/cocos/processes/1/#file-7-assembly> a schema:DataDownload ;
+    prov:wasGeneratedBy <https://gin.us.es/cocos/processes/1/#task-1> ;
+    schema:additionalType edam:data_0925 ;
+    schema:contentUrl <https://gin.us.es/cocos/processes/1/files/7/> ;
+    schema:encodingFormat edam:format_1929 ;
+    schema:identifier "7" ;
+    schema:name "assembly" ;
+    schema:sha256 "a1f5dea34e18e3b5e58eaf16dac0392bf108d1297d9b13a65e279130e46b8d45" .
+
+<https://gin.us.es/cocos/processes/1/#plan-n1> a p-plan:Step ;
+    dcterms:type <https://w3id.org/cocos/step/assembly_illumina> ;
+    p-plan:isStepOfPlan <https://gin.us.es/cocos/processes/1/#plan> .
+
+<https://gin.us.es/cocos/processes/1/#file-17-genes> a schema:DataDownload ;
+    prov:wasGeneratedBy <https://gin.us.es/cocos/processes/1/#task-9> ;
+    schema:additionalType edam:data_0916 ;
+    schema:identifier "17" ;
+    schema:name "genes" .
+
+<https://gin.us.es/cocos/processes/1/#plan-run1_step3> a p-plan:Step ;
+    dcterms:type <https://w3id.org/cocos/step/extract_bakta_json> ;
+    p-plan:isPrecededBy <https://gin.us.es/cocos/processes/1/#plan-run1_step2> ;
+    p-plan:isStepOfPlan <https://gin.us.es/cocos/processes/1/#plan> .
+
+<https://gin.us.es/cocos/processes/1/#task-10> a prov:Activity,
+        schema:Action ;
+    p-plan:correspondsToStep <https://gin.us.es/cocos/processes/1/#plan-run1_base_bakta_50> ;
+    prov:endedAtTime "2026-12-01T17:18:07.785881+00:00"^^xsd:dateTime ;
+    prov:startedAtTime "2026-12-01T17:18:06.727881+00:00"^^xsd:dateTime ;
+    prov:used <https://gin.us.es/cocos/processes/1/#file-17-genes>,
+        <https://gin.us.es/cocos/processes/1/#weights-37b87b6efdb51937>,
+        <https://gin.us.es/cocos/processes/1/#weights-4bb42a660d0ceed7>,
+        <https://gin.us.es/cocos/processes/1/#weights-6d9d0bbd65656b71> ;
+    prov:wasAssociatedWith <https://gin.us.es/cocos/processes/1/#model-base-bakta-50-1.0.0>,
+        <https://gin.us.es/cocos/processes/1/#software-cocos-0.3.0-dev>,
+        <https://gin.us.es/cocos/processes/1/#user>,
+        <https://w3id.org/cocos/model/base_bakta_50> ;
+    schema:actionStatus schema:CompletedActionStatus ;
+    schema:name "Base Bakta 50" .
+
+<https://gin.us.es/cocos/processes/1/#task-11> a prov:Activity,
+        schema:Action ;
+    p-plan:correspondsToStep <https://gin.us.es/cocos/processes/1/#plan-run1_base_bakta_90> ;
+    prov:endedAtTime "2026-12-01T17:18:08.399670+00:00"^^xsd:dateTime ;
+    prov:startedAtTime "2026-12-01T17:18:06.791108+00:00"^^xsd:dateTime ;
+    prov:used <https://gin.us.es/cocos/processes/1/#file-17-genes>,
+        <https://gin.us.es/cocos/processes/1/#weights-11cff160ba7160e8>,
+        <https://gin.us.es/cocos/processes/1/#weights-50a26f0e4951c18a>,
+        <https://gin.us.es/cocos/processes/1/#weights-a8d1726e7904b6ce> ;
+    prov:wasAssociatedWith <https://gin.us.es/cocos/processes/1/#model-base-bakta-90-1.0.0>,
+        <https://gin.us.es/cocos/processes/1/#software-cocos-0.3.0-dev>,
+        <https://gin.us.es/cocos/processes/1/#user>,
+        <https://w3id.org/cocos/model/base_bakta_90> ;
+    schema:actionStatus schema:CompletedActionStatus ;
+    schema:name "Base Bakta 90" .
+
+<https://gin.us.es/cocos/processes/1/#plan> a p-plan:Plan ;
+    rdfs:label "Plan of the steps of this sample"@en .
+
+<https://gin.us.es/cocos/processes/1/#software-cocos-0.3.0-dev> a prov:SoftwareAgent ;
+    rdfs:label "Cocos 0.3.0-dev" ;
+    schema:name "Cocos" ;
+    schema:softwareVersion "0.3.0-dev" .
+
+<https://gin.us.es/cocos/processes/1/#task-5> a prov:Activity,
+        schema:Action ;
+    p-plan:correspondsToStep <https://gin.us.es/cocos/processes/1/#plan-run1_amrfinderplus> ;
+    prov:endedAtTime "2026-12-01T17:10:54.251475+00:00"^^xsd:dateTime ;
+    prov:startedAtTime "2026-12-01T17:09:54.105521+00:00"^^xsd:dateTime ;
+    prov:used <https://gin.us.es/cocos/processes/1/#database-amrfinderplus-database-2026-10-29.1>,
+        <https://gin.us.es/cocos/processes/1/#file-7-assembly> ;
+    prov:wasAssociatedWith <https://gin.us.es/cocos/processes/1/#model-amrfinderplus-4.2.7>,
+        <https://gin.us.es/cocos/processes/1/#software-amrfinderplus-4.2.7>,
+        <https://gin.us.es/cocos/processes/1/#software-amrrules-1.0.1>,
+        <https://gin.us.es/cocos/processes/1/#software-cocos-0.3.0-dev>,
+        <https://gin.us.es/cocos/processes/1/#user>,
+        <https://w3id.org/cocos/model/amrfinderplus> ;
+    schema:actionStatus schema:CompletedActionStatus ;
+    schema:name "AMRFinderPlus" .
+
+<https://gin.us.es/cocos/processes/1/#user> a prov:Person ;
+    rdfs:label "A user of this Cocos instance"@en .
+

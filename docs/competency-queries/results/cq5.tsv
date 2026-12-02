@@ -1,0 +1,8 @@
+model	input	step
+model:amrfinderplus	edam:data_0925	step:assembly_illumina
+model:amrfinderplus	edam:data_0925	step:assembly_illumina_annotated
+model:amrfinderplus	edam:data_0925	step:assembly_ont
+model:amrfinderplus	edam:data_0925	step:assembly_ont_annotated
+model:base_bakta_50	edam:data_0916	step:extract_bakta_json
+model:base_bakta_90	edam:data_0916	step:extract_bakta_json
+model:demo_carbapenemase	edam:data_0916	step:extract_bakta_json

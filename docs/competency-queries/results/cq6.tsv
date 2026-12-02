@@ -1,0 +1,15 @@
+label	rule	reason
+Trust of the prediction of amikacin by base_bakta_50	class_balance	Only 8% of its isolates for amikacin were resistant: it had few resistant ones.
+Trust of the prediction of amikacin by base_bakta_50	same_annotation	The input was annotated with Bakta 1.12.1 and Bakta database 6.0 (light), and the data of the model with Bakta 1.9.4 and Bakta database (full).
+Trust of the prediction of amikacin by base_bakta_90	class_balance	Only 8% of its isolates for amikacin were resistant: it had few resistant ones.
+Trust of the prediction of amikacin by base_bakta_90	model_quality	The model has an F1 score of only 0.69 on its test data.
+Trust of the prediction of amikacin by base_bakta_90	same_annotation	The input was annotated with Bakta 1.12.1 and Bakta database 6.0 (light), and the data of the model with Bakta 1.9.4 and Bakta database (full).
+Trust of the prediction of cefotaxime by amrfinderplus	inferred_from_class	The verdict comes from what the tool found for cephalosporin, beta-lactam antibiotic, not for cefotaxime itself.
+Trust of the prediction of cefotaxime by base_bakta_50	same_annotation	The input was annotated with Bakta 1.12.1 and Bakta database 6.0 (light), and the data of the model with Bakta 1.9.4 and Bakta database (full).
+Trust of the prediction of cefotaxime by base_bakta_90	model_quality	The model has an F1 score of only 0.69 on its test data.
+Trust of the prediction of cefotaxime by base_bakta_90	same_annotation	The input was annotated with Bakta 1.12.1 and Bakta database 6.0 (light), and the data of the model with Bakta 1.9.4 and Bakta database (full).
+Trust of the prediction of gentamicin by base_bakta_90	model_quality	The model has an F1 score of only 0.69 on its test data.
+Trust of the prediction of gentamicin by base_bakta_90	same_annotation	The input was annotated with Bakta 1.12.1 and Bakta database 6.0 (light), and the data of the model with Bakta 1.9.4 and Bakta database (full).
+Trust of the prediction of meropenem by amrfinderplus	inferred_from_class	The verdict comes from what the tool found for carbapenem, beta-lactam antibiotic, not for meropenem itself.
+Trust of the prediction of meropenem by base_bakta_50	class_balance	Only 7.4% of its isolates for meropenem were resistant: it had few resistant ones.
+Trust of the prediction of meropenem by base_bakta_50	same_annotation	The input was annotated with Bakta 1.12.1 and Bakta database 6.0 (light), and the data of the model with Bakta 1.9.4 and Bakta database (full).

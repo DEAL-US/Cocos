@@ -1,0 +1,3 @@
+model	verdict	genes
+model:demo_carbapenemase	obo:NCIT_C85562	blaNDM-1
+model:amrfinderplus	obo:NCIT_C206382	blaNDM-1, ompK35_Q92Ter, blaTEM-1

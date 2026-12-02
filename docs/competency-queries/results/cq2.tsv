@@ -1,0 +1,4 @@
+model	quality
+model:amrfinderplus	accuracy = 0.984; Sample Size = 6242; negative predictive value = 0.992
+model:base_bakta_50	F1 score = 0.71; proportion = 0.074; area under the precision-recall curve = 0.78; Sample Size = 10702
+model:demo_carbapenemase	

@@ -1,0 +1,5 @@
+model	range	applies
+model:amrfinderplus	obo:NCBITaxon_2	true
+model:base_bakta_50	obo:NCBITaxon_2	true
+model:base_bakta_90	obo:NCBITaxon_2	true
+model:demo_carbapenemase	obo:NCBITaxon_570	false
