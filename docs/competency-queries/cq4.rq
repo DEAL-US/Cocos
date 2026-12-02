@@ -1,0 +1,22 @@
+PREFIX schema: <https://schema.org/>
+PREFIX bsc: <https://bioschemas.org/properties/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX obo: <http://purl.obolibrary.org/obo/>
+PREFIX edam: <http://edamontology.org/>
+PREFIX dqv: <http://www.w3.org/ns/dqv#>
+PREFIX amrf: <https://w3id.org/amrf/>
+PREFIX prov: <http://www.w3.org/ns/prov#>
+PREFIX dcterms: <http://purl.org/dc/terms/>
+PREFIX oa: <http://www.w3.org/ns/oa#>
+PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+
+# CQ4. With which software and databases was the input of base_bakta_90 prepared?
+# Runs on the RDF exported for a sample. Requirements: RC5, RC4. In the paper.
+SELECT (GROUP_CONCAT(DISTINCT ?software; separator=", ") AS ?softwares)
+       (GROUP_CONCAT(DISTINCT ?database; separator=", ") AS ?databases) WHERE {
+  ?task prov:wasAssociatedWith <https://w3id.org/cocos/model/base_bakta_90> ; prov:used ?genes .
+  ?genes prov:wasGeneratedBy/prov:used/prov:wasGeneratedBy ?annotation .
+  ?annotation prov:wasAssociatedWith ?agent .
+  ?agent a prov:SoftwareAgent ; rdfs:label ?software .
+  OPTIONAL { ?annotation prov:used ?db . ?db schema:version ?version ; rdfs:label ?database . }
+}

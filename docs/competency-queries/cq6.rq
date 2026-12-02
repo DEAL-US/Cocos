@@ -1,0 +1,19 @@
+PREFIX schema: <https://schema.org/>
+PREFIX bsc: <https://bioschemas.org/properties/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX obo: <http://purl.obolibrary.org/obo/>
+PREFIX edam: <http://edamontology.org/>
+PREFIX dqv: <http://www.w3.org/ns/dqv#>
+PREFIX amrf: <https://w3id.org/amrf/>
+PREFIX prov: <http://www.w3.org/ns/prov#>
+PREFIX dcterms: <http://purl.org/dc/terms/>
+PREFIX oa: <http://www.w3.org/ns/oa#>
+PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+
+# CQ6. Which predictions of the sample should be taken with reservations, and why?
+# Runs on the RDF exported for a sample. Requirements: RC4. Additional.
+SELECT ?label ?rule ?reason WHERE {
+  ?trust a dqv:QualityAnnotation ; rdfs:label ?label ; oa:hasBody ?body .
+  ?body dcterms:type "caution" ; dcterms:identifier ?rule ; rdf:value ?reason .
+}
+ORDER BY ?label ?rule

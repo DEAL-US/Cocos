@@ -1,0 +1,22 @@
+PREFIX schema: <https://schema.org/>
+PREFIX bsc: <https://bioschemas.org/properties/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX obo: <http://purl.obolibrary.org/obo/>
+PREFIX edam: <http://edamontology.org/>
+PREFIX dqv: <http://www.w3.org/ns/dqv#>
+PREFIX amrf: <https://w3id.org/amrf/>
+PREFIX prov: <http://www.w3.org/ns/prov#>
+PREFIX dcterms: <http://purl.org/dc/terms/>
+PREFIX oa: <http://www.w3.org/ns/oa#>
+PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+
+# CQ3. Which models gave a verdict about meropenem for the sample, and which genes is it based on?
+# Runs on the RDF exported for a sample. Requirements: RC5. In the paper.
+SELECT ?model ?verdict (GROUP_CONCAT(DISTINCT ?gene; separator=", ") AS ?genes) WHERE {
+  ?result obo:IAO_0000136 obo:ARO_0000073 ; rdf:type ?verdict ;
+          prov:wasGeneratedBy/prov:wasAssociatedWith ?model .
+  FILTER STRSTARTS(STR(?verdict), STR(obo:NCIT_))
+  FILTER STRSTARTS(STR(?model), "https://w3id.org/cocos/model/")
+  OPTIONAL { ?result prov:wasDerivedFrom+ ?evidence . ?evidence schema:name ?gene . }
+}
+GROUP BY ?model ?verdict

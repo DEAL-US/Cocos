@@ -1,0 +1,21 @@
+PREFIX schema: <https://schema.org/>
+PREFIX bsc: <https://bioschemas.org/properties/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX obo: <http://purl.obolibrary.org/obo/>
+PREFIX edam: <http://edamontology.org/>
+PREFIX dqv: <http://www.w3.org/ns/dqv#>
+PREFIX amrf: <https://w3id.org/amrf/>
+PREFIX prov: <http://www.w3.org/ns/prov#>
+PREFIX dcterms: <http://purl.org/dc/terms/>
+PREFIX oa: <http://www.w3.org/ns/oa#>
+PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+
+# CQ5. Which steps produce the input of each model (or a subtype of it)?
+# Runs on the SPARQL endpoint of the registry. Requirements: RF1, RD2. Additional.
+SELECT DISTINCT ?model ?input ?step WHERE {
+  ?model schema:featureList edam:operation_3482 ; bsc:input/schema:additionalType ?input .
+  ?step bsc:output/schema:additionalType ?output .
+  FILTER NOT EXISTS { ?step schema:featureList edam:operation_3482 }
+  ?output rdfs:subClassOf* ?input .
+}
+ORDER BY ?model ?step
