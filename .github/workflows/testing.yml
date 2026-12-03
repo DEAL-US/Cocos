@@ -21,7 +21,7 @@ jobs:
         ports:
           - 5432:5432
         options: >-
-          --health-cmd pg_isready
+          --health-cmd "pg_isready -U cocos"
           --health-interval 5s
           --health-timeout 5s
           --health-retries 10
@@ -31,16 +31,26 @@ jobs:
       DJANGO_DEBUG: "1"
 
     steps:
-    - uses: actions/checkout@v4
-    - uses: actions/setup-python@v5
+    - uses: actions/checkout@v5
+    - uses: actions/setup-python@v6
       with:
         python-version: "3.11"
         cache: pip
-        cache-dependency-path: requirements-dev.txt
+        # The workflow is in the key too: it decides which wheels end up in the cache
+        cache-dependency-path: |
+          requirements.txt
+          requirements-dev.txt
+          .github/workflows/testing.yml
     - name: Install dependencies
       run: |
         python -m pip install --upgrade pip
+        # CPU-only torch: the tests do not need the CUDA libraries of the PyPI wheel (about 3 GB)
+        pip install torch==2.14.1 --index-url https://download.pytorch.org/whl/cpu
         pip install -r requirements-dev.txt
     - name: Run tests
       working-directory: ./app
-      run: python manage.py test
+      # --buffer shows the output of a test only if it fails, since many tests log errors on purpose.
+      # staticfiles/ only exists after collectstatic; creating it silences a warning of WhiteNoise.
+      run: |
+        mkdir -p staticfiles
+        python manage.py test --buffer
