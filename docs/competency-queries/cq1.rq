@@ -11,7 +11,7 @@ PREFIX oa: <http://www.w3.org/ns/oa#>
 PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
 
 # CQ1. Which models can be applied to a sample of E. coli (NCBITaxon_562)?
-# Runs on the SPARQL endpoint of the registry. Requirements: RC2, RF1.
+# Runs on the SPARQL endpoint of the registry. Requirements: RC2.
 SELECT ?model ?range ?applies WHERE {
   ?model schema:featureList edam:operation_3482 ;
          schema:taxonomicRange ?range .

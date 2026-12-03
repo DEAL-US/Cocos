@@ -11,7 +11,7 @@ PREFIX oa: <http://www.w3.org/ns/oa#>
 PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
 
 # CQ2. Which models predict resistance to meropenem (ARO_0000073), and what quality do they declare for it?
-# Runs on the SPARQL endpoint of the registry. Requirements: RD3, RF3.
+# Runs on the SPARQL endpoint of the registry. Requirements: RD3.
 SELECT ?model ?metric ?value WHERE {
   ?model amrf:predictsResistanceTo obo:ARO_0000073 .
   OPTIONAL {
