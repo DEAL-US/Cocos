@@ -1,5 +1,12 @@
 # Cocos
 
+[![Tests](https://github.com/DEAL-US/Cocos/actions/workflows/testing.yml/badge.svg)](https://github.com/DEAL-US/Cocos/actions/workflows/testing.yml)
+[![Docker image](https://github.com/DEAL-US/Cocos/actions/workflows/docker.yml/badge.svg)](https://github.com/DEAL-US/Cocos/actions/workflows/docker.yml)
+[![Documentation](https://img.shields.io/badge/docs-deal--us.github.io%2FCocos-blue)](https://deal-us.github.io/Cocos/)
+[![License: GPL v3](https://img.shields.io/badge/license-GPLv3-blue)](LICENSE)
+[![bio.tools](https://img.shields.io/badge/bio.tools-cocos-blue)](https://bio.tools/cocos)
+[![AMRF DOI](https://img.shields.io/badge/AMRF%20DOI-10.5281%2Fzenodo.24083395-blue)](https://doi.org/10.5281/zenodo.24083395)
+
 Framework for integrating and deploying antibiotic resistance prediction models in genomic analysis workflows.
 
 Cocos provides a web interface that allows users to process genomic data and obtain antibiotic resistance predictions from multiple registered prediction models. The framework is designed to facilitate the use of research models by users without requiring direct interaction with the underlying machine learning implementations.
