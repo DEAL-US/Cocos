@@ -53,4 +53,15 @@ jobs:
       # staticfiles/ only exists after collectstatic; creating it silences a warning of WhiteNoise.
       run: |
         mkdir -p staticfiles
-        python manage.py test --buffer
+        coverage run manage.py test --buffer
+    - name: Coverage summary
+      working-directory: ./app
+      run: |
+        {
+          echo "### Coverage: $(coverage report --format=total)%"
+          echo
+          echo "<details><summary>By file, least covered first</summary>"
+          echo
+          coverage report --format=markdown --skip-covered --sort=cover
+          echo "</details>"
+        } >> "$GITHUB_STEP_SUMMARY"

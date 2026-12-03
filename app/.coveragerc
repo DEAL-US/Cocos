@@ -1,0 +1,9 @@
+# Coverage of the code of Cocos by its tests (coverage run manage.py test), without the tests, their
+# helpers and the migrations
+[run]
+source = .
+omit =
+    */migrations/*
+    */tests/*
+    */testing.py
+    manage.py
