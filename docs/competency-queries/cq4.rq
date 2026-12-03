@@ -11,7 +11,7 @@ PREFIX oa: <http://www.w3.org/ns/oa#>
 PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
 
 # CQ4. With which software and databases was the input of base_bakta_90 prepared?
-# Runs on the RDF exported for a sample. Requirements: RC5, RC4. In the paper.
+# Runs on the RDF exported for a sample. Requirements: RC5, RC4.
 SELECT (GROUP_CONCAT(DISTINCT ?software; separator=", ") AS ?softwares)
        (GROUP_CONCAT(DISTINCT ?database; separator=", ") AS ?databases) WHERE {
   ?task prov:wasAssociatedWith <https://w3id.org/cocos/model/base_bakta_90> ; prov:used ?genes .

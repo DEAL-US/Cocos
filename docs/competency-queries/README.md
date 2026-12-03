@@ -7,16 +7,16 @@ nav_order: 6
 
 Competency queries are questions that the semantic layer of Cocos must be able to answer. Each one is a SPARQL query that checks a requirement of Cocos against real data. If a query gives the expected answer, the descriptions hold the information the requirement needs.
 
-Three of them run on the public SPARQL endpoint of the registry (https://gin.us.es/cocos/sparql), which describes the steps and models. The other three run on the RDF that Cocos exports for a sample ([Sample Descriptions](../semantic-layer.md#sample-descriptions-rdf)), since the data of the samples is private. CQ1 to CQ4 are the ones shown in the paper that presents Cocos; CQ5 and CQ6 are additional.
+Three of them run on the public SPARQL endpoint of the registry (https://gin.us.es/cocos/sparql), which describes the steps and models. The other three run on the RDF that Cocos exports for a sample ([Sample Descriptions](../semantic-layer.md#sample-descriptions-rdf)), since the data of the samples is private.
 
-| Query           | Question                                                                                  | Requirements | Runs on      | Paper      |
-| --------------- | ----------------------------------------------------------------------------------------- | ------------ | ------------ | ---------- |
-| [CQ1](cq1.rq)   | Which models can be applied to a sample of _E. coli_ (through the NCBITaxon hierarchy)?    | RC2, RF1     | endpoint     | yes        |
-| [CQ2](cq2.rq)   | Which models predict resistance to meropenem and what quality do they declare for it?     | RD3, RF3     | endpoint     | yes        |
-| [CQ3](cq3.rq)   | Which models gave a verdict about meropenem for the sample and which genes is it based on? | RC5          | exported RDF | yes        |
-| [CQ4](cq4.rq)   | With which software and databases was the input of `base_bakta_90` prepared?               | RC5, RC4     | exported RDF | yes        |
-| [CQ5](cq5.rq)   | Which steps produce the input of each model?                                               | RF1, RD2     | endpoint     | additional |
-| [CQ6](cq6.rq)   | Which predictions of the sample should be taken with reservations, and why?                | RC4          | exported RDF | additional |
+| Query         | Question                                                                                   | Requirements | Runs on      |
+| ------------- | ------------------------------------------------------------------------------------------ | ------------ | ------------ |
+| [CQ1](cq1.rq) | Which models can be applied to a sample of _E. coli_ (through the NCBITaxon hierarchy)?    | RC2, RF1     | endpoint     |
+| [CQ2](cq2.rq) | Which models predict resistance to meropenem and what quality do they declare for it?      | RD3, RF3     | endpoint     |
+| [CQ3](cq3.rq) | Which models gave a verdict about meropenem for the sample and which genes is it based on? | RC5          | exported RDF |
+| [CQ4](cq4.rq) | With which software and databases was the input of `base_bakta_90` prepared?               | RC5, RC4     | exported RDF |
+| [CQ5](cq5.rq) | Which steps produce the input of each model?                                               | RF1, RD2     | endpoint     |
+| [CQ6](cq6.rq) | Which predictions of the sample should be taken with reservations, and why?                | RC4          | exported RDF |
 
 The requirements are:
 

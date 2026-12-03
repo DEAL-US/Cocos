@@ -11,7 +11,7 @@ PREFIX oa: <http://www.w3.org/ns/oa#>
 PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
 
 # CQ6. Which predictions of the sample should be taken with reservations, and why?
-# Runs on the RDF exported for a sample. Requirements: RC4. Additional.
+# Runs on the RDF exported for a sample. Requirements: RC4.
 SELECT ?label ?rule ?reason WHERE {
   ?trust a dqv:QualityAnnotation ; rdfs:label ?label ; oa:hasBody ?body .
   ?body dcterms:type "caution" ; dcterms:identifier ?rule ; rdf:value ?reason .

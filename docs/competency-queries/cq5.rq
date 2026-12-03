@@ -11,7 +11,7 @@ PREFIX oa: <http://www.w3.org/ns/oa#>
 PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
 
 # CQ5. Which steps produce the input of each model (or a subtype of it)?
-# Runs on the SPARQL endpoint of the registry. Requirements: RF1, RD2. Additional.
+# Runs on the SPARQL endpoint of the registry. Requirements: RF1, RD2.
 SELECT DISTINCT ?model ?input ?step WHERE {
   ?model schema:featureList edam:operation_3482 ; bsc:input/schema:additionalType ?input .
   ?step bsc:output/schema:additionalType ?output .

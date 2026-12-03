@@ -11,7 +11,7 @@ PREFIX oa: <http://www.w3.org/ns/oa#>
 PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
 
 # CQ3. Which models gave a verdict about meropenem for the sample, and which genes is it based on?
-# Runs on the RDF exported for a sample. Requirements: RC5. In the paper.
+# Runs on the RDF exported for a sample. Requirements: RC5.
 SELECT ?model ?verdict (GROUP_CONCAT(DISTINCT ?gene; separator=", ") AS ?genes) WHERE {
   ?result obo:IAO_0000136 obo:ARO_0000073 ; rdf:type ?verdict ;
           prov:wasGeneratedBy/prov:wasAssociatedWith ?model .
