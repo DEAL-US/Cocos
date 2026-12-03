@@ -1,0 +1,17 @@
+name: Docker image
+
+# Builds the image that production runs (docker/Dockerfile), without publishing it, so that a change
+# that breaks the build (a dependency, the frontend, the Dockerfile itself) is seen before deploying
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v5
+    - name: Build the image
+      run: docker build --file docker/Dockerfile --tag cocos:ci .
