@@ -19,6 +19,10 @@ from dotenv import load_dotenv
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
+# Configuration of the deployment that can change while Cocos runs (config/ of the repository,
+# which the compose files mount at /config)
+CONFIG_DIR = BASE_DIR.parent / 'config'
+
 # Runs outside Docker (tests, runserver) read the development .env; variables already set win.
 load_dotenv(BASE_DIR.parent / '.env')
 

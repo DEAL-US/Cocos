@@ -47,6 +47,7 @@ services:
     restart: unless-stopped
     volumes:
       - media_volume:/app/media
+      - ../config:/config:ro
     networks:
       - cocos-network
 
@@ -81,6 +82,7 @@ services:
     restart: unless-stopped
     volumes:
       - media_volume:/app/media
+      - ../config:/config:ro
     networks:
       - cocos-network
 

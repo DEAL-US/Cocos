@@ -8,7 +8,8 @@ the annotation its input comes from, followed back through the activities that g
 The result itself (its call, and the classes it was inferred from) comes with the facts.
 
 The rules, their thresholds, judgements and texts are in trust_rules.toml, so that they can be
-changed without touching the code. The file is read each time, so a change applies at once.
+changed without touching the code: a copy in config/ replaces the one of Cocos. The file is read
+each time, so a change applies at once.
 
 The trust of each prediction can be added to the RDF of its sample (add_trust) as a DQV quality
 annotation of its result (or of the prediction, if it has no result in the RDF), with the level and
@@ -56,9 +57,15 @@ class RulesError(ValueError):
     """trust_rules.toml has a mistake."""
 
 
+def rules_file():
+    """The trust_rules.toml of the deployment in config/, if there is one; otherwise that of Cocos."""
+    local = settings.CONFIG_DIR / 'trust_rules.toml'
+    return local if local.exists() else RULES_FILE
+
+
 def load_rules(path=None):
     """The rules of trust_rules.toml (or of `path`), checked: {'levels': {...}, 'rules': {...}}."""
-    path = path or RULES_FILE
+    path = path or rules_file()
     try:
         with open(path, 'rb') as file:
             config = tomllib.load(file)

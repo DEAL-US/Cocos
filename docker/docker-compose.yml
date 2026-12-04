@@ -39,6 +39,7 @@ services:
             python manage.py runserver 0.0.0.0:8000"
     volumes:
       - ../app:/app
+      - ../config:/config:ro
     # The owner of the mounted code, which deploy.py of Cocos-deployment passes
     user: "${COCOS_UID:-1000}:${COCOS_GID:-1000}"
     ports:
@@ -63,6 +64,7 @@ services:
     command: sh -c "export PYTHONPATH=/app && celery -A app worker -l info"
     volumes:
       - ../app:/app
+      - ../config:/config:ro
     # The owner of the mounted code, which deploy.py of Cocos-deployment passes
     user: "${COCOS_UID:-1000}:${COCOS_GID:-1000}"
     env_file:

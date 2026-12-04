@@ -22,3 +22,7 @@ htmlcov/
 .env.prod
 
 docker/docker-compose*.override.yml
+
+# Configuration of each deployment (see config/README.md)
+config/*
+!config/README.md

@@ -2,7 +2,7 @@ import copy
 import tempfile
 from pathlib import Path
 
-from django.test import SimpleTestCase, TestCase
+from django.test import SimpleTestCase, TestCase, override_settings
 from django.urls import reverse
 from rdflib import Graph, Literal, URIRef
 from rdflib.namespace import DCTERMS, RDF
@@ -15,14 +15,15 @@ from semantics.checks import check_trust_rules
 from semantics.namespaces import COCOS, DQV, OA, OBO, PREFIXES, SCHEMA
 from semantics.registry.graph import registry_graph
 from semantics.sample import sample_graph
-from semantics.trust import DECLARED_WEIGHTS, RULES, RulesError, antibiotic_iri, assess, check_rules, evidence, load_rules
+from semantics.trust import (DECLARED_WEIGHTS, RULES, RULES_FILE, RulesError, antibiotic_iri, assess, check_rules, evidence,
+                             load_rules, rules_file)
 
 
 class TrustRulesFileTests(SimpleTestCase):
     """trust_rules.toml holds every rule, and its mistakes are reported."""
 
     def setUp(self):
-        self.config = load_rules()
+        self.config = load_rules(RULES_FILE)
 
     def broken(self, change):
         config = copy.deepcopy(self.config)
@@ -57,6 +58,16 @@ class TrustRulesFileTests(SimpleTestCase):
             path.write_text('[levels\n', encoding='utf-8')
             with self.assertRaisesMessage(RulesError, 'cannot be read'):
                 load_rules(path)
+
+    def test_a_copy_in_config_replaces_the_file_of_cocos_while_it_exists(self):
+        with tempfile.TemporaryDirectory() as folder, override_settings(CONFIG_DIR=Path(folder)):
+            self.assertEqual(rules_file(), RULES_FILE)
+            local = Path(folder) / 'trust_rules.toml'
+            local.write_text(RULES_FILE.read_text(encoding='utf-8').replace('"Low"', '"Very low"', 1), encoding='utf-8')
+            self.assertEqual(rules_file(), local)
+            self.assertEqual(load_rules()['levels']['serious'], 'Very low')
+            local.unlink()
+            self.assertEqual(load_rules()['levels']['serious'], 'Low')
 
 
 SAMPLE = URIRef('https://cocos.example/processes/1')
