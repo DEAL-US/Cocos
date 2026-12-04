@@ -93,15 +93,15 @@ class DiscoveryTests(SimpleTestCase):
         self.assertEqual(result.steps[0].inputs, (('assembly', Source('assembly', file='9')),))
 
     def test_a_step_that_failed_for_good_on_a_file_is_not_planned_again(self):
-        failed = {('extract_bakta_json', '12'): 'it already failed (Error decoding JSON file.)'}
+        failed = {('extract_bakta_json', '12'): 'already failed on this sample'}
         result = self.compatibility(sample(('12', 'annotation', ANNOTATION)), failed=failed)
 
         self.assertEqual(result.status, Status.INCOMPATIBLE)
-        self.assertIn('Gene extraction · Bakta JSON is not tried again: it already failed (Error decoding JSON file.).',
+        self.assertIn('The Gene extraction · Bakta JSON already failed on this sample. The sample page says why.',
                       result.reasons)
 
     def test_another_way_is_taken_around_a_step_that_failed_for_good(self):
-        failed = {('assembly_ont_annotated', '7'): 'it already failed (Bakta failed with code 1)'}
+        failed = {('assembly_ont_annotated', '7'): 'already failed on this sample'}
         result = self.compatibility(sample(('7', 'reads', READS, NANOPORE)), failed=failed)
 
         self.assertEqual(self.steps(result), ['assembly_ont', 'bakta_annotation', 'extract_bakta_json'])
@@ -115,7 +115,7 @@ class DiscoveryTests(SimpleTestCase):
 
         result = self.compatibility(sample(('7', 'r1', READS, ILLUMINA)))
         self.assertEqual(result.status, Status.INCOMPATIBLE)
-        self.assertIn('no steps can obtain it', result.reasons[0])
+        self.assertIn('which Cocos cannot obtain from the data of this sample', result.reasons[0])
 
     def test_a_model_that_consumes_an_assembly_does_not_go_through_genes(self):
         registry = build_registry_graph()

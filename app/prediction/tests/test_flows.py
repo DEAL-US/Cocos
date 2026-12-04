@@ -110,8 +110,8 @@ class PredictionFlowTests(FlowTestMixin, TestCase):
 
         model = self.sample_models(sample)
         self.assertEqual(model['status'], 'incompatible')
-        self.assertIn('Gene extraction · Bakta JSON is not tried again: it already failed on this sample with the '
-                      'same software (Error parsing features.).', model['reasons'])
+        self.assertIn('The Gene extraction · Bakta JSON already failed on this sample and would fail again with the '
+                      'same software. The sample page says why.', model['reasons'])
         self.assertEqual(self.predict(['fake_constant'], ['amikacin'], sample.id).status_code, 400)
 
     def test_a_new_version_of_the_software_tries_it_again(self):
@@ -294,8 +294,8 @@ class PredictionWithPreparationTests(ConversionFlowMixin, TestCase):
         with FakeBioService():  # what the service has installed: the same tools
             model = self.models_of(sample)['fake_constant']
         self.assertEqual(model['status'], 'incompatible')
-        self.assertIn('Assembly · ONT is not tried again: Assembly + Annotation · ONT already failed on this sample '
-                      'with the same tools (Annotation failed: Command failed: bakta).', model['reasons'])
+        self.assertIn('The Assembly · ONT would run the same tools as the Assembly + Annotation · ONT, which already '
+                      'failed on this sample. The sample page says why.', model['reasons'])
 
     def test_samples_being_processed_are_offered_disabled_and_rejected(self):
         with FakeBioService():

@@ -139,12 +139,12 @@ def permanent_failures(process):
             step = get_step(task.step)
         except UnknownStepError:
             continue
-        error = task.error.strip().splitlines()[0] if task.error.strip() else 'no error message'
+        # For the user: the error itself is on the page of the sample
         for other in list_steps():
             if other.key == step.key and same_software(task, step):
-                why = f'it already failed on this sample with the same software ({error})'
+                why = 'already failed on this sample and would fail again with the same software'
             elif other.key != step.key and same_tools(task, other):
-                why = f'{step.label} already failed on this sample with the same tools ({error})'
+                why = f'would run the same tools as the {step.label}, which already failed on this sample'
             else:
                 continue
             for link in task.task_inputs.all():

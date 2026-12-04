@@ -76,13 +76,13 @@ def antibiotic_reasons(model, antibiotics):
 
 
 def failure_reason(step_name, why):
-    return f'{step_name} is not tried again: {why}.'
+    return f'The {step_name} {why}. The sample page says why.'
 
 
 def data_reason(model, registry):
     needed = ', '.join(label(registry, p.kind.data) + (f' ({label(registry, p.kind.format)})' if p.kind.format else '')
                        for p in model.inputs)
-    return f'This model needs {needed}, and no steps can obtain it from the data of this sample.'
+    return f'This model needs {needed}, which Cocos cannot obtain from the data of this sample.'
 
 
 # --- 2. The search for the shortest preparation
