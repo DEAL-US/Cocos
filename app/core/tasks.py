@@ -114,13 +114,24 @@ def complete_task(task):
         orchestration.advance_plan(task.process)
 
 
-def fail_task(task, message, permanent=False, error=None):
-    """Mark `task` as failed and tell the user `message`. `error` (by default, the message) is
-    kept with the task, and `permanent` says that running it again would fail again."""
-    logger.error("Task %s (%s) failed: %s", task.id, task.step, error or message)
+def failure_message(task, permanent=False, reason=None):
+    """What the user is told when `task` fails: which step of which sample, why if `reason` says
+    it in their terms, and whether running it again could work."""
+    step = task.get_step()
+    step = f"The {'model ' if step.category == 'prediction' else ''}{step.label} for the sample {task.process.name}"
+    reason = f": {reason.rstrip('.')}" if reason else ""
+    if permanent:
+        return f"{step} could not process its input{reason}. Running it again with the same input would fail too."
+    return f"{step} could not finish{reason}. Running it again may work."
+
+
+def fail_task(task, error, permanent=False, reason=None):
+    """Mark `task` as failed. `error` is kept with the task (its technical details), `permanent`
+    says that running it again would fail again, and `reason`, if given, tells the user why."""
+    logger.error("Task %s (%s) failed: %s", task.id, task.step, error)
     task.status = TaskStatus.FAILED
     task.finished_at = timezone.now()
-    task.error = error or message
+    task.error = error
     task.failure = Failure.PERMANENT if permanent else Failure.TRANSIENT
     record_software(task)
     task.save(update_fields=['status', 'finished_at', 'error', 'failure', 'software', 'updated_at'])
@@ -128,7 +139,7 @@ def fail_task(task, message, permanent=False, error=None):
         notify_user_conversion_warning(task.process.user, task, EXTRACTION_WARNING)
         _notify_if_batch_done(task)
     else:
-        notify_user_conversion_failed(task.process.user, task, message)
+        notify_user_conversion_failed(task.process.user, task, failure_message(task, permanent, reason))
     task.get_step().on_task_finished(task)
     if task.plan_node:
         _cancel_blocked_nodes(task)
@@ -161,10 +172,10 @@ def run_step(self, task_id):
         try:
             step.process(task)
         except StepError as error:
-            fail_task(task, str(error), permanent=True)
+            fail_task(task, str(error), permanent=True, reason=str(error))
         except Exception:
             logger.exception("Unexpected error running task %s (%s)", task.id, task.step)
-            fail_task(task, f"Unexpected error in {step.label}. Try again later.")
+            fail_task(task, f"Unexpected error in {step.label}", reason="an unexpected error happened")
         else:
             complete_task(task)
         return
@@ -177,7 +188,7 @@ def run_step(self, task_id):
             self.retry(countdown=RETRY_DELAY)
         except MaxRetriesExceededError:
             logger.error("Max retries exhausted starting task %s", task.id)
-            fail_task(task, "The service that runs it was busy for too long. Run it again later.")
+            fail_task(task, "The service was busy at every try", reason="the service that runs it was busy for too long")
         return
 
     start_task(task, job_id=result.job_id)
@@ -196,14 +207,14 @@ def poll_step(self, task_id):
     external_status, code = step.job_status(task.external_job_id)
 
     if code == 404:
-        fail_task(task, "External job not found")
+        fail_task(task, "External job not found", reason="the service that ran it lost the job")
         return
 
     status = step.task_status(external_status)
 
     if status == TaskStatus.FAILED:
         error, permanent = step.job_failure(task.external_job_id)
-        fail_task(task, "External job failed", permanent=permanent, error=error)
+        fail_task(task, error, permanent=permanent)
         return
 
     if status == TaskStatus.COMPLETED:
@@ -214,7 +225,7 @@ def poll_step(self, task_id):
             try:
                 self.retry(countdown=RETRY_DELAY)
             except MaxRetriesExceededError:
-                fail_task(task, "Max retries exceeded while collecting results")
+                fail_task(task, "Max retries exceeded while collecting results", reason="its results could not be downloaded")
             return
         complete_task(task)
         return
@@ -222,12 +233,11 @@ def poll_step(self, task_id):
     try:
         self.retry(countdown=RETRY_DELAY)
     except MaxRetriesExceededError:
-        fail_task(task, "Max retries exceeded while polling status")
+        fail_task(task, "Max retries exceeded while polling status", reason="Cocos lost contact with the service that runs it")
 
 
 # --- Tasks whose worker process died (out of memory, restart): Celery never runs their except clause.
-LOST_MESSAGE = ("The task stopped unexpectedly (the server ran out of memory or was restarted). "
-                "Please run it again.")
+LOST_REASON = "it stopped unexpectedly, because the server ran out of memory or was restarted"
 
 
 @task_failure.connect
@@ -239,7 +249,7 @@ def fail_lost_task(sender=None, task_id=None, exception=None, args=None, kwargs=
     cocos_task_id = (args or [None])[0] or (kwargs or {}).get('task_id')
     task = _get_task(cocos_task_id)
     if task is not None and task.status == TaskStatus.RUNNING:
-        fail_task(task, LOST_MESSAGE, error=repr(exception))
+        fail_task(task, repr(exception), reason=LOST_REASON)
 
 
 @worker_ready.connect
@@ -251,4 +261,4 @@ def fail_orphaned_tasks(**_):
     for task in Task.objects.filter(status=TaskStatus.RUNNING):
         task = task.concrete
         if not task.get_step().is_external:
-            fail_task(task, LOST_MESSAGE, error="Worker restarted while the task was running")
+            fail_task(task, "Worker restarted while the task was running", reason=LOST_REASON)

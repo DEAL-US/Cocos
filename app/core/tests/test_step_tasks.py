@@ -10,7 +10,7 @@ from django.utils import timezone
 from conversion.models import ConversionTask
 from core.models import Failure, File, AnnotatedGene, ProcessGroup, TaskStatus
 from core.steps import get_step
-from core.tasks import LOST_MESSAGE, poll_step, run_step
+from core.tasks import LOST_REASON, failure_message, poll_step, run_step
 from core.testing import ASSEMBLY_FASTA, BAKTA_JSON, FakeBioService, FlowTestMixin
 from notifications.models import TaskNotification
 
@@ -74,7 +74,8 @@ class StepTasksTests(FlowTestMixin, TestCase):
         task = self.run_task(self.make_task('extract_bakta_json', {'annotation': annotation}))
 
         self.assertEqual(task.status, TaskStatus.FAILED)
-        self.assertIn((TaskNotification.EVENT_FAILED, 'Error decoding JSON file.'), self.events(task))
+        self.assertIn((TaskNotification.EVENT_FAILED, failure_message(task, permanent=True, reason='Error decoding JSON file.')),
+                      self.events(task))
 
     def test_busy_service_retries_and_then_fails_the_task_so_it_can_be_retried(self):
         with FakeBioService(start_behavior='busy') as bio:
@@ -83,18 +84,29 @@ class StepTasksTests(FlowTestMixin, TestCase):
         self.assertGreater(len(bio.submissions_to('assembly/ont')), 1)
         self.assertEqual(task.status, TaskStatus.FAILED)
         self.assertEqual(task.failure, Failure.TRANSIENT)
-        self.assertEqual(self.events(task), [(TaskNotification.EVENT_FAILED, 'The service that runs it was busy for too long. Run it again later.')])
+        self.assertEqual(self.events(task), [(TaskNotification.EVENT_FAILED, failure_message(
+            task, reason='the service that runs it was busy for too long'))])
+
+    def test_failure_messages_say_which_step_of_which_sample_and_whether_to_run_it_again(self):
+        task = self.ont_task()
+        self.assertEqual(failure_message(task),
+                         'The Assembly · ONT for the sample sample.fastq.gz could not finish. Running it again may work.')
+        self.assertEqual(failure_message(task, permanent=True, reason='The file is empty.'),
+                         'The Assembly · ONT for the sample sample.fastq.gz could not process its input: The file is '
+                         'empty. Running it again with the same input would fail too.')
 
     def test_failed_and_missing_jobs_fail_the_task(self):
         cases = [
-            ('failed job', {'status_sequence': ['running', 'failed']}, 'External job failed'),
-            ('missing job', {'missing_jobs': True}, 'External job not found'),
+            ('failed job', {'status_sequence': ['running', 'failed']}, None),
+            ('missing job', {'missing_jobs': True}, 'the service that ran it lost the job'),
         ]
-        for label, fake_options, message in cases:
+        for label, fake_options, reason in cases:
             with self.subTest(label), FakeBioService(**fake_options):
                 task = self.run_task(self.ont_task())
                 self.assertEqual(task.status, TaskStatus.FAILED)
-                self.assertIn((TaskNotification.EVENT_FAILED, message), self.events(task))
+                # Which step of which sample, and whether to run it again; the error of the job stays in the task
+                permanent = task.failure == Failure.PERMANENT
+                self.assertIn((TaskNotification.EVENT_FAILED, failure_message(task, permanent, reason)), self.events(task))
                 self.assertFalse(task.task_outputs.exists())
 
     def test_results_that_cannot_be_collected_fail_after_retries(self):
@@ -102,7 +114,8 @@ class StepTasksTests(FlowTestMixin, TestCase):
             task = self.run_task(self.ont_task('assembly_ont_annotated'))
 
         self.assertEqual(task.status, TaskStatus.FAILED)
-        self.assertIn((TaskNotification.EVENT_FAILED, 'Max retries exceeded while collecting results'), self.events(task))
+        self.assertIn((TaskNotification.EVENT_FAILED, failure_message(task, reason='its results could not be downloaded')),
+                      self.events(task))
 
     def test_only_pending_tasks_are_started(self):
         task = self.ont_task()
@@ -130,7 +143,7 @@ class StepTasksTests(FlowTestMixin, TestCase):
         self.assertEqual(task.status, TaskStatus.FAILED)
         self.assertEqual(task.failure, Failure.TRANSIENT)
         self.assertIn('WorkerLostError', task.error)
-        self.assertIn((TaskNotification.EVENT_FAILED, LOST_MESSAGE), self.events(task))
+        self.assertIn((TaskNotification.EVENT_FAILED, failure_message(task, reason=LOST_REASON)), self.events(task))
 
     def test_other_failures_are_not_touched_by_the_lost_worker_handler(self):
         task = self.running(self.ont_task(), job_id='job-1')

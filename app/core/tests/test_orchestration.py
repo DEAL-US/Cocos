@@ -195,7 +195,8 @@ class BatchNotificationTests(OrchestrationTestCase):
 
         self.assertEqual(self.events(process), [
             (TaskNotification.EVENT_STARTED, 'The Gene extraction · Bakta JSON for the sample bad.json has started and is now running.'),
-            (TaskNotification.EVENT_FAILED, 'Error decoding JSON file.'),
+            (TaskNotification.EVENT_FAILED, 'The Gene extraction · Bakta JSON for the sample bad.json could not process its input: Error decoding JSON file. '
+                                            'Running it again with the same input would fail too.'),
         ])
 
     def test_prediction_requests_notify_their_start_and_end_once(self):
