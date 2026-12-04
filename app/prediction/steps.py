@@ -127,7 +127,7 @@ class ModelPredictionStep(BaseModelStep, LocalStep):
         predicted_nothing = bool(results) and all(value == NO_RESULT for value in results.values())
         _save_results(task, self.model_name, results, with_csv=not predicted_nothing)
         if predicted_nothing:
-            raise StepError(f'The model {self.model_name} could not predict any of the selected antibiotics.')
+            raise StepError('None of the selected antibiotics could be predicted.')
 
 
 class RemoteModelPredictionStep(BaseModelStep, ExternalStep):

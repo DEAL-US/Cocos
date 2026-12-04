@@ -212,6 +212,6 @@ class BatchNotificationTests(OrchestrationTestCase):
         ])
 
         self.assertEqual(self.events(process)[before:], [
-            (TaskNotification.EVENT_STARTED, 'The prediction task has started and is now running.'),
-            (TaskNotification.EVENT_COMPLETED, 'The prediction task has completed successfully. You can now access your results.'),
+            (TaskNotification.EVENT_STARTED, f'The prediction for the sample {process.name} has started and is now running.'),
+            (TaskNotification.EVENT_COMPLETED, f'The prediction for the sample {process.name} is complete. You can now see its results.'),
         ])

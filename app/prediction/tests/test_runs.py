@@ -74,9 +74,11 @@ class PredictionRunTests(FlowTestMixin, TestCase):
                                 ['Colistin', '', '', '']])
 
         self.assertEqual(self.notifications()[before:], [
-            (TaskNotification.EVENT_STARTED, 'The prediction task has started and is now running.'),
-            (TaskNotification.EVENT_FAILED, 'The model fake_broken could not predict any of the selected antibiotics.'),
-            (TaskNotification.EVENT_COMPLETED, 'The prediction task has completed successfully. You can now access your results.'),
+            (TaskNotification.EVENT_STARTED, 'The prediction for the sample sample.json has started and is now running.'),
+            (TaskNotification.EVENT_FAILED, 'The model fake_broken for the sample sample.json could not process its input: '
+                                            'None of the selected antibiotics could be predicted. Running it again with '
+                                            'the same input would fail too.'),
+            (TaskNotification.EVENT_COMPLETED, 'The prediction for the sample sample.json is complete. You can now see its results.'),
         ])
 
     def test_each_run_is_independent(self):
@@ -185,4 +187,5 @@ class PredictionAfterPreparationTests(ConversionFlowMixin, TestCase):
 
         self.assertEqual(run.status, TaskStatus.FAILED)
         messages = TaskNotification.objects.filter(task__process=self.process).values_list('message', flat=True)
-        self.assertIn('The prediction could not run because a preparation step failed.', messages)
+        self.assertIn(f'The prediction for the sample {self.process.name} could not run, because a step that prepares '
+                      'its data failed. The sample page says why.', messages)

@@ -118,7 +118,7 @@ class PredictionStepTests(FlowTestMixin, TestCase):
     def test_a_model_that_predicts_nothing_fails_but_keeps_its_results(self):
         task = self.make_task('fake_broken', ['amikacin', 'ampicillin'])
 
-        with self.assertRaisesMessage(StepError, 'fake_broken'):
+        with self.assertRaisesMessage(StepError, 'None of the selected antibiotics could be predicted.'):
             task.get_step().process(task)
 
         task.refresh_from_db()

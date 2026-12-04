@@ -50,7 +50,8 @@ def finish_run_if_done(run_id, last_task):
             run.status = TaskStatus.FAILED
             run.save()
             notify_user_conversion_failed(run.process.user, last_task,
-                                          "The prediction could not run because a preparation step failed.")
+                                          f"The prediction for the sample {run.process.name} could not run, because "
+                                          "a step that prepares its data failed. The sample page says why.")
             return True
 
         results_by_model = {task.get_step().model_name: task.results for task in tasks}
@@ -74,9 +75,11 @@ def finish_run_if_done(run_id, last_task):
 
     user = run.process.user
     if run.status == TaskStatus.COMPLETED:
-        notify_user_conversion_complete(user, last_task, "The prediction task has completed successfully. You can now access your results.")
+        notify_user_conversion_complete(user, last_task, f"The prediction for the sample {run.process.name} is complete. "
+                                                         "You can now see its results.")
     else:
-        notify_user_conversion_failed(user, last_task, "The prediction task has failed. Please try again.")
+        notify_user_conversion_failed(user, last_task, f"The prediction for the sample {run.process.name} failed. "
+                                                       "See the sample page for details.")
     return True
 
 

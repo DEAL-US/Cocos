@@ -151,7 +151,7 @@ class PredictionFlowTests(FlowTestMixin, TestCase):
         self.assertEqual(constant['software'][0], f'fake_constant {FAKE_MODEL_VERSION}')
         self.assertTrue(constant['software'][-1].startswith('Cocos'))
         self.assertEqual(broken['name'], 'fake_broken')
-        self.assertEqual(broken['error'], 'The model fake_broken could not predict any of the selected antibiotics.')
+        self.assertEqual(broken['error'], 'None of the selected antibiotics could be predicted.')
         self.assertEqual([model['name'] for model in prediction['models_with_errors']], ['fake_broken'])
 
     def test_each_result_of_the_matrix_has_its_trust(self):

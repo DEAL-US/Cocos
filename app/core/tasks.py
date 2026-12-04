@@ -56,7 +56,7 @@ def _notify_started(task):
     if any(other.pk != task.pk and other.started_at for other in tasks):
         return
     if _is_prediction_batch(nodes):
-        message = "The prediction task has started and is now running."
+        message = f"The prediction for the sample {task.process.name} has started and is now running."
     else:
         message = f"The {_batch_label(task, nodes)} for the sample {task.process.name} has started and is now running."
     notify_user_conversion_started(task.process.user, task, message)
