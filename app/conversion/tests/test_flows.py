@@ -530,7 +530,9 @@ class ProcessContractTests(ProcessContractMixin, TestCase):
             self.run_assembly('ont', annotate=True)
         process = self.latest_process()
         self.assertStatus(process, [('Assembly + Annotation · ONT', 'failed')], can_retry_assembly=True)
-        self.assertRow(process, can_retry_assembly=True)
+        # Both steps of the job are shown as failed, none as still running
+        self.assertRow(process, can_retry_assembly=True,
+                       steps=steps(('Started', 'complete'), ('Assembled', 'error'), ('Annotated', 'error')))
 
         with FakeBioService() as bio:
             response = self.retry(process)

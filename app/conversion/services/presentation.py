@@ -37,6 +37,13 @@ def build_process_steps(assembly_status=None, annotation_status=None, json_statu
     """Progress steps of a process row, from the statuses shown for its assembly, annotation or JSON task."""
     if assembly_status is not None:
         if is_auto_annotated:
+            # One job does both: when it fails, Cocos does not know which of them failed
+            if assembly_status in (TaskStatus.RUNNING, TaskStatus.COMPLETED):
+                assembled = "complete"
+            elif assembly_status == TaskStatus.FAILED:
+                assembled = "error"
+            else:
+                assembled = "current"
             return [
                 {
                     "label": "Started",
@@ -44,7 +51,7 @@ def build_process_steps(assembly_status=None, annotation_status=None, json_statu
                 },
                 {
                     "label": "Assembled",
-                    "state": "complete" if assembly_status in (TaskStatus.RUNNING, TaskStatus.COMPLETED) else "current",
+                    "state": assembled,
                 },
                 {
                     "label": "Annotated",
