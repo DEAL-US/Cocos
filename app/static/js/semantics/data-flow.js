@@ -15,6 +15,7 @@ document.addEventListener('DOMContentLoaded', function () {
   const filesData = document.getElementById('flow-files');
   const files = filesData ? JSON.parse(filesData.textContent) : {};
 
+  const SHORT_LIST = 8;  // items of a list shown before 'Show more'
   const TYPE_LABELS = { data: 'Data', step: 'Processing step', model: 'Prediction model' };
   // State badges: soft, with the colours of the prediction page
   const STEP_STATES = {
@@ -281,10 +282,29 @@ document.addEventListener('DOMContentLoaded', function () {
     }
     const section = element('div', 'space-y-1');
     section.appendChild(element('p', 'font-semibold', title));
+    // Alphabetical whatever the case: ARO writes 'G418' but 'amikacin'
+    const sorted = items.slice().sort(function (a, b) { return a.localeCompare(b, undefined, { sensitivity: 'base' }); });
+    section.appendChild(bulletList(sorted.slice(0, SHORT_LIST)));
+    if (sorted.length > SHORT_LIST) {
+      const rest = bulletList(sorted.slice(SHORT_LIST));
+      rest.classList.add('hidden');
+      const showMore = 'Show ' + (sorted.length - SHORT_LIST) + ' more';
+      const toggle = element('button', 'link link-primary text-sm', showMore);
+      toggle.type = 'button';
+      toggle.addEventListener('click', function () {
+        const hidden = rest.classList.toggle('hidden');
+        toggle.textContent = hidden ? showMore : 'Show less';
+      });
+      section.appendChild(rest);
+      section.appendChild(toggle);
+    }
+    return section;
+  }
+
+  function bulletList(items) {
     const ul = element('ul', 'list-disc pl-5 text-base-content/80');
     items.forEach(function (item) { ul.appendChild(element('li', '', item)); });
-    section.appendChild(ul);
-    return section;
+    return ul;
   }
 
   function linkList(title, links) {
