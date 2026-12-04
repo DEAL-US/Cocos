@@ -154,6 +154,13 @@
 }
 
 /* The models of a prediction link to their page in the registry */
+.prediction-model-link {
+  height: auto;
+  min-height: var(--size);
+  padding-block: 0.125rem;
+  border-radius: 0.75rem;
+}
+
 .prediction-model-link:hover,
 .prediction-model-link:focus-visible {
   text-decoration: underline;
