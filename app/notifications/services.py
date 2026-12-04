@@ -81,7 +81,7 @@ def notify_user_conversion_started(user, task, message=None):
 def notify_user_conversion_failed(user, task, message=None):
     if not message:
         task_ref = task.process.name
-        message = f"The {task.get_step().label} for the sample {task_ref} has failed. Please try again."
+        message = f"The {task.get_step().label} for the sample {task_ref} has failed. See the sample page for details."
     return _create_notification(
         user=user,
         event_type=TaskNotification.EVENT_FAILED,

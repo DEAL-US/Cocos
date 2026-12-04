@@ -54,7 +54,7 @@ class NotificationServiceTests(TestCase):
                 'failed-default',
                 lambda: notify_user_conversion_failed(self.user, self.task),
                 TaskNotification.EVENT_FAILED,
-                'The Annotation for the sample process-1 has failed. Please try again.',
+                'The Annotation for the sample process-1 has failed. See the sample page for details.',
             ),
             (
                 'warning',

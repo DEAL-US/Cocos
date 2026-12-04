@@ -118,10 +118,10 @@ def start_annotation_task(request):
     try:
         if source_task_id:
             process = start_annotation_from_assembly_task(request.user, source_task_id, complete_version,)
-            message = (f'Annotation task started from previous assembly job {source_task_id}. You will be notified when it is complete.')
+            message = f'The annotation of the sample {process.name} has started. You will be notified when it is complete.'
         else:
             process = start_annotation_from_uploaded_fasta(request.user, fasta, complete_version, organism=request.POST.get('organism', ''))
-            message = (f'Annotation task started for file {fasta.name}. You will be notified when it is complete.')
+            message = f'The annotation of the sample {process.name} has started. You will be notified when it is complete.'
 
     except ValueError as e:
         messages.error(request, str(e))
@@ -151,7 +151,7 @@ def parse_feature_file(request):
         messages.error(request, str(e))
         return render(request, 'conversion/annotation.html', _annotation_context(request, active_tab='json'))
 
-    messages.info(request, f"JSON processing started for {feature_file.name}. You will be notified when it is complete.")
+    messages.info(request, f"Cocos is reading the genes of the sample {process.name}. You will be notified when it is done.")
 
     return redirect('conversion:process_status', process_id=process.id)
 

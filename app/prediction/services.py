@@ -164,7 +164,7 @@ def start_prediction(user, model_names, antibiotics, process_id):
         result = compatibility.get(model_name)
         if result is None or result.status == Status.INCOMPATIBLE:
             reasons = ' '.join(result.reasons) if result else 'Unknown model.'
-            raise ValueError(f'The model {model_name} cannot run on this sample. {reasons}')
+            raise ValueError(f'The model {get_model_label(model_name)} cannot run on this sample. {reasons}')
 
     run = PredictionRun.objects.create(process=process, selected_models=model_names,
                                        selected_antibiotics=valid_antibiotics)

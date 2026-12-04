@@ -28,8 +28,9 @@ def _get_task(task_id):
     return task.concrete if task else None
 
 
-EXTRACTION_WARNING = ("Annotation succeeded, but automatic result upload failed. "
-                      "Try uploading the Bakta JSON manually from your downloads.")
+EXTRACTION_WARNING = ("The annotation of the sample {sample} is complete, but Cocos could not read its genes, "
+                      "so no model can use it yet. Download its Bakta JSON from the sample page and "
+                      "upload it again in Annotate, Import Bakta JSON.")
 
 
 # --- Notifications: users are told when each request (a batch of plan nodes) starts and finishes,
@@ -136,7 +137,7 @@ def fail_task(task, error, permanent=False, reason=None):
     record_software(task)
     task.save(update_fields=['status', 'finished_at', 'error', 'failure', 'software', 'updated_at'])
     if task.plan_node and orchestration.is_soft_failure(task, orchestration.find_node(task.process, task.plan_node)):
-        notify_user_conversion_warning(task.process.user, task, EXTRACTION_WARNING)
+        notify_user_conversion_warning(task.process.user, task, EXTRACTION_WARNING.format(sample=task.process.name))
         _notify_if_batch_done(task)
     else:
         notify_user_conversion_failed(task.process.user, task, failure_message(task, permanent, reason))
