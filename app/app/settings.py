@@ -57,6 +57,10 @@ CSRF_TRUSTED_ORIGINS = [
     if origin.strip()
 ]
 
+# Prefix when Cocos is served under a subpath (e.g. /cocos). Gunicorn takes it from SCRIPT_NAME for
+# each request; Django needs it too for the links built outside requests (Celery emails).
+FORCE_SCRIPT_NAME = os.getenv("SCRIPT_NAME") or None
+
 # Application definition
 
 INSTALLED_APPS = [
@@ -158,7 +162,9 @@ USE_TZ = True
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/5.2/howto/static-files/
 
-STATIC_URL = 'static/'
+# With the prefix already written: a relative URL gets it only the first time Django reads it, and
+# WhiteNoise reads it when Gunicorn starts, before the prefix is set, so it would stay /static/.
+STATIC_URL = f"{(FORCE_SCRIPT_NAME or '').rstrip('/')}/static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
 
 STATICFILES_DIRS = [
@@ -179,7 +185,7 @@ STORAGES = {
 }
 
 # Media/uploads storage
-MEDIA_URL = 'media/'
+MEDIA_URL = f"{(FORCE_SCRIPT_NAME or '').rstrip('/')}/media/"
 MEDIA_ROOT = BASE_DIR / 'media'
 
 # Authentication URLs

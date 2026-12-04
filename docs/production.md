@@ -55,6 +55,8 @@ To do it by hand instead, copy `.env.prod.example` to `.env.prod` and replace it
 | `DB_HOST`                                           | `cocos-postgres`, the PostgreSQL container                            |
 | `SENDGRID_API_KEY`, `DEFAULT_FROM_EMAIL`            | For email notifications                                               |
 
+To serve Cocos under a subpath of another site, e.g. `https://example.com/cocos/`, set `SCRIPT_NAME=/cocos`: Gunicorn and Django then build every link, static file and email with that prefix.
+
 `ANNOTATION_BASE` and `MODEL_SERVICE_BASE` already point to the bio service and the model service of Cocos-deployment.
 
 Generate a Django secret key with:
