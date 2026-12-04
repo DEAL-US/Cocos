@@ -69,9 +69,11 @@ services:
       context: ..
       dockerfile: docker/Dockerfile
     container_name: cocos-worker
+    # --max-memory-per-child: after a task, a process that holds more than 1.5 GB (the models it
+    # loaded) is replaced by a new one, so the memory does not keep growing; no task is interrupted
     command: >
       sh -c "export PYTHONPATH=/app &&
-             celery -A app worker -l info"
+             celery -A app worker -l info --max-memory-per-child=1500000"
     env_file:
       - ../.env.prod
     depends_on:
