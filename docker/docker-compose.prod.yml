@@ -53,8 +53,6 @@ services:
   nginx:
     image: nginx:alpine
     container_name: cocos-nginx
-    # nginx serves HTTP; HTTPS is for a proxy in front. COCOS_HTTP_PORT is the port of the host, or
-    # an address and port such as 127.0.0.1:8081 to reach it only from that proxy
     ports:
       - "${COCOS_HTTP_PORT:-80}:80"
     volumes:
@@ -70,8 +68,6 @@ services:
       context: ..
       dockerfile: docker/Dockerfile
     container_name: cocos-worker
-    # --max-memory-per-child: after a task, a process that holds more than 1.5 GB (the models it
-    # loaded) is replaced by a new one, so the memory does not keep growing; no task is interrupted
     command: >
       sh -c "export PYTHONPATH=/app &&
              celery -A app worker -l info --max-memory-per-child=1500000"

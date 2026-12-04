@@ -21,5 +21,4 @@ htmlcov/
 .env
 .env.prod
 
-# Local adjustments of each machine, which deploy.py of Cocos-deployment adds to the compose files
 docker/docker-compose*.override.yml
