@@ -52,6 +52,7 @@ app/                 Django project
 ├── parsers/         annotation parsers (plug-ins)
 ├── semantics/       semantic layer: AMRF vocabulary, registry, discovery, provenance, trust
 └── trust_rules.toml rules of the trust of the predictions
+config/              configuration of the deployment that replaces the defaults, e.g. the trust rules
 docker/              Docker Compose files for development and production, and Nginx
 docs/                documentation
 scripts/             setup of the development and production environments

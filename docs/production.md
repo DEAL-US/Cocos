@@ -67,6 +67,16 @@ python -c "from django.core.management.utils import get_random_secret_key; print
 
 With `DJANGO_DEBUG=0`, Django refuses to start (`ImproperlyConfigured`) if `DJANGO_SECRET_KEY` or `DB_PASSWORD` is not set: they have defaults only in development.
 
+### Trust rules
+
+To adapt the trust of the predictions to the laboratory (its thresholds, which rules apply, their texts), copy the rules of Cocos to `config/` and edit the copy. From the `cocos` folder:
+
+```bash
+cp app/trust_rules.toml config/
+```
+
+The compose files mount `config/`, and Cocos reads the rules each time it judges a prediction, so a change applies at once, without rebuilding or restarting. Delete the copy to go back to the rules of Cocos. If the copy has a mistake, the predictions are shown without their trust until it is fixed; `docker exec cocos-web python manage.py check` says what is wrong.
+
 ## Start
 
 From [Cocos-deployment](https://github.com/DEAL-US/Cocos-deployment), `python deploy.py --prod` starts the bio service and this stack, after running `setup_prod.py` on `.env.prod`.

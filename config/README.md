@@ -15,4 +15,4 @@ cp app/trust_rules.toml config/
 
 Delete the copy to go back to the rules of Cocos. If the copy has a mistake, the predictions are
 shown without their trust until it is fixed; `python manage.py check` (in Docker,
-`docker compose exec web python manage.py check`) says what is wrong.
+`docker exec cocos-web python manage.py check`) says what is wrong.
