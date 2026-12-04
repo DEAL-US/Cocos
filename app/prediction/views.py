@@ -1,3 +1,4 @@
+import logging
 import os
 
 from django.contrib.auth.decorators import login_required
@@ -10,6 +11,8 @@ from core.models import TaskStatus
 from .models import PredictionRun
 from .services import describe_compatibility, get_sample_options, get_user_sample, is_processing, start_prediction
 from .adapters.registry import get_antibiotic_label, list_all_antibiotics, list_all_organisms
+
+logger = logging.getLogger(__name__)
 
 @login_required
 def prediction_ui(request):
@@ -41,11 +44,11 @@ def make_prediction_view(request):
             antibiotics=antibiotics,
             process_id=sample_id,
         )
+    # The page shows these errors itself: a flash message would appear again on the next page
     except ValueError as e:
-        messages.error(request, str(e))
         return JsonResponse({'error': str(e)}, status=400)
-    except Exception as e:
-        messages.error(request, str(e))
+    except Exception:
+        logger.exception('Could not start the prediction')
         return JsonResponse(
             {'error': 'An unexpected error occurred while computing predictions.'},
             status=500,

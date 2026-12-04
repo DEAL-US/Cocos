@@ -8,6 +8,8 @@ import csv
 import io
 import json
 
+from django.contrib import messages
+from django.contrib.messages import get_messages
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import TestCase
 from django.urls import reverse
@@ -191,6 +193,8 @@ class PredictionFlowTests(FlowTestMixin, TestCase):
             with self.subTest(label):
                 response = self.predict(models, antibiotics, sample_id)
                 self.assertEqual(response.status_code, 400)
+                # The page shows the error itself: no flash message is left for the next page
+                self.assertFalse([m for m in get_messages(response.wsgi_request) if m.level == messages.ERROR])
         self.assertFalse(PredictionRun.objects.exists())
 
     def test_other_user_cannot_predict_on_or_download_my_results(self):
