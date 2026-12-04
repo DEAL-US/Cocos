@@ -4,6 +4,7 @@
 - Generates the Django secret key and the database password while they still have their example values.
 - Checks that no required value is still an example and that the PostgreSQL and Django settings match.
 - With --start, builds and starts the production stack with Docker Compose.
+- With --check-only, only prepares and checks .env.prod, for scripts that start the stack themselves.
 
 Values that are already set are never overwritten.
 """
@@ -87,7 +88,10 @@ def check(env_file):
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('--env-file', type=Path, default=PROJECT_ROOT / '.env.prod')
-    parser.add_argument('--start', action='store_true', help='build and start the production stack')
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument('--start', action='store_true', help='build and start the production stack')
+    mode.add_argument('--check-only', action='store_true',
+                      help='only prepare and check .env.prod, without suggesting how to start the stack')
     args = parser.parse_args()
 
     env_file = args.env_file
@@ -108,7 +112,8 @@ def main():
     command = ['docker', 'compose', '--env-file', str(env_file), '-f', 'docker-compose.prod.yml',
                '-p', 'cocos-prod', 'up', '--build', '-d']
     if not args.start:
-        print('Start the stack with: python scripts/setup_prod.py --start')
+        if not args.check_only:
+            print('Start the stack with: python scripts/setup_prod.py --start')
         return 0
     if not shutil.which('docker'):
         print('docker not found')
