@@ -8,7 +8,9 @@ from core.models import ProcessGroup
 from notifications.models import TaskNotification
 from prediction.models import PredictionRun, PredictionTask
 from notifications.services import (
+    EMAIL_SUBJECT,
     _send_email_notification,
+    email_body,
     notify_user_conversion_complete,
     notify_user_conversion_failed,
     notify_user_conversion_started,
@@ -77,7 +79,9 @@ class NotificationServiceTests(TestCase):
                 self.assertEqual(notification.message, expected_message)
                 self.assertEqual(notification.channels, [TaskNotification.CHANNEL_IN_APP])
                 self.assertFalse(notification.is_read)
-                email_mock.assert_called_once_with(self.user, expected_message)
+                # The subject says which sample and what happened: the label up to its '-'
+                outcome = label.split('-')[0]
+                email_mock.assert_called_once_with(self.user, expected_message, f'{EMAIL_SUBJECT} · process-1: {outcome}')
 
 
     @patch('notifications.services._send_email_notification', return_value=True)
@@ -88,7 +92,16 @@ class NotificationServiceTests(TestCase):
             notification.channels,
             [TaskNotification.CHANNEL_IN_APP, TaskNotification.CHANNEL_EMAIL],
         )
-        email_mock.assert_called_once_with(self.user, 'No genes were found in sample.json.')
+        email_mock.assert_called_once_with(self.user, 'No genes were found in sample.json.',
+                                           f'{EMAIL_SUBJECT} · process-1: warning')
+
+    def test_the_email_links_to_the_sample_only_if_cocos_knows_its_public_address(self):
+        message = 'No genes were found in sample.json.'
+        with override_settings(COCOS_PUBLIC_URL=''):
+            self.assertEqual(email_body(message, self.task), message)
+        with override_settings(COCOS_PUBLIC_URL='https://example.com/cocos/'):
+            self.assertEqual(email_body(message, self.task),
+                             f'{message}\n\nSee the sample: https://example.com/cocos/processes/{self.process.id}/')
 
     @patch('notifications.services._send_email_notification')
     def test_notify_returns_none_without_user(self, email_mock):

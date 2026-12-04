@@ -231,6 +231,8 @@ else:
 
 DEFAULT_FROM_EMAIL = os.getenv('DEFAULT_FROM_EMAIL', 'noreply@cocos.com')
 NOTIFICATION_EMAIL_SUBJECT = os.getenv('NOTIFICATION_EMAIL_SUBJECT', 'Cocos Notification')
+# Optional: the address of Cocos for its users, e.g. https://example.com/cocos, to link each email to its sample
+COCOS_PUBLIC_URL = os.getenv('COCOS_PUBLIC_URL', '')
 EMAIL_TIMEOUT = 10
 
 # SendGrid Configuration (for production)

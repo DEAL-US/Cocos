@@ -2,15 +2,37 @@ import logging
 
 from django.conf import settings
 from django.core.mail import send_mail
+from django.urls import get_script_prefix, reverse
 
 from notifications.models import TaskNotification, UserNotificationSettings
 
 logger = logging.getLogger(__name__)
 
 EMAIL_SUBJECT = getattr(settings, 'NOTIFICATION_EMAIL_SUBJECT', 'Cocos Process Notification')
+OUTCOMES = {
+    TaskNotification.EVENT_STARTED: 'started',
+    TaskNotification.EVENT_COMPLETED: 'complete',
+    TaskNotification.EVENT_WARNING: 'warning',
+    TaskNotification.EVENT_FAILED: 'failed',
+}
 
 
-def _send_email_notification(user, message):
+def email_subject(event_type, task):
+    """The subject of a notification email: which sample, and what happened to it."""
+    return f'{EMAIL_SUBJECT} · {task.process.name}: {OUTCOMES[event_type]}'
+
+
+def email_body(message, task):
+    """`message`, with a link to the page of its sample if COCOS_PUBLIC_URL says where Cocos is."""
+    base = getattr(settings, 'COCOS_PUBLIC_URL', '').rstrip('/')
+    if not base:
+        return message
+    # The public address already ends in the subpath (SCRIPT_NAME), if any
+    path = reverse('conversion:process_status', args=[task.process.id])[len(get_script_prefix()):]
+    return f'{message}\n\nSee the sample: {base}/{path}'
+
+
+def _send_email_notification(user, message, subject=EMAIL_SUBJECT):
     if not user or not user.email:
         return False
 
@@ -25,7 +47,7 @@ def _send_email_notification(user, message):
 
     try:
         send_mail(
-            subject=EMAIL_SUBJECT,
+            subject=subject,
             message=message,
             from_email=from_email,
             recipient_list=[user.email],
@@ -45,7 +67,7 @@ def _create_notification(user, event_type, message, task=None):
         )
         return None
     channels = [TaskNotification.CHANNEL_IN_APP]
-    if _send_email_notification(user, message):
+    if _send_email_notification(user, email_body(message, task), email_subject(event_type, task)):
         channels.append(TaskNotification.CHANNEL_EMAIL)
 
     return TaskNotification.objects.create(
@@ -88,7 +110,6 @@ def notify_user_conversion_failed(user, task, message=None):
         message=message,
         task=task,
     )
-
 
 def notify_user_conversion_warning(user, task, message):
     """Create an in-app warning while task remains completed."""
