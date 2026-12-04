@@ -302,22 +302,22 @@ class JsonFlowTests(ConversionFlowMixin, TestCase):
 
 
 class BioServiceProblemsTests(ConversionFlowMixin, TestCase):
-    def test_busy_server_retries_and_then_warns_user(self):
+    def test_busy_server_retries_and_then_fails_the_task(self):
         with FakeBioService(start_behavior='busy') as bio:
             self.run_assembly('ont')
 
         process = self.latest_process()
         self.assertGreater(len(bio.submissions_to('assembly/ont')), 1)
-        self.assertFalse(self.process_tasks(process).filter(status=TaskStatus.COMPLETED).exists())
-        self.assertIn(TaskNotification.EVENT_WARNING, self.events(process))
+        self.assertEqual({task.status for task in self.process_tasks(process)}, {TaskStatus.FAILED})
+        self.assertIn(TaskNotification.EVENT_FAILED, self.events(process))
 
-    def test_busy_server_for_annotation_retries_and_then_warns_user(self):
+    def test_busy_server_for_annotation_retries_and_then_fails_the_task(self):
         with FakeBioService(start_behavior='busy') as bio:
             self.client.post(reverse('conversion:start_annotation_task'), data={'fasta_file': fasta()})
 
         process = self.latest_process()
         self.assertGreater(len(bio.submissions_to('annotation/upload')), 1)
-        self.assertIn(TaskNotification.EVENT_WARNING, self.events(process))
+        self.assertIn(TaskNotification.EVENT_FAILED, self.events(process))
 
     def test_failed_external_job_marks_task_failed_and_notifies(self):
         with FakeBioService(status_sequence=['running', 'failed']):
@@ -593,14 +593,14 @@ class ProcessContractTests(ProcessContractMixin, TestCase):
         self.assertRow(process, kind='json', status='completed')
         self.assertStatus(process, [('Gene extraction · Bakta JSON', 'completed')], latest_task_status='completed')
 
-    def test_pending_assembly_while_server_busy(self):
+    def test_assembly_that_the_busy_server_never_started(self):
         with FakeBioService(start_behavior='busy'):
             self.run_assembly('ont')
         process = self.latest_process()
-        self.assertRow(process, kind='assembly', status='pending', can_annotate=False, has_fasta=False,
+        self.assertRow(process, kind='assembly', status='failed', can_annotate=False, has_fasta=False,
                        has_json=False, stage_class='process-stage-light',
-                       steps=steps(('Started', 'complete'), ('Assembled', 'current'), ('Annotated', 'pending')))
-        context = self.assertStatus(process, [('Assembly · ONT', 'pending')], latest_task_status='pending',
+                       steps=steps(('Started', 'complete'), ('Assembled', 'error'), ('Annotated', 'pending')))
+        context = self.assertStatus(process, [('Assembly · ONT', 'failed')], latest_task_status='failed',
                                     fasta_download_task_id=None, json_download_task_id=None)
         response = self.client.get(reverse('conversion:download_fasta', args=[context['assembly_task_id']]))
         self.assertRedirects(response, reverse('conversion:process_status', args=[process.id]), fetch_redirect_response=False)

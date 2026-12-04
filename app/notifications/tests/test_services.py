@@ -12,7 +12,7 @@ from notifications.services import (
     notify_user_conversion_complete,
     notify_user_conversion_failed,
     notify_user_conversion_started,
-    notify_user_server_busy,
+    notify_user_conversion_warning,
 )
 
 
@@ -57,10 +57,10 @@ class NotificationServiceTests(TestCase):
                 'The Annotation for the sample process-1 has failed. Please try again.',
             ),
             (
-                'server-busy',
-                lambda: notify_user_server_busy(self.user, self.task),
+                'warning',
+                lambda: notify_user_conversion_warning(self.user, self.task, 'No genes were found in sample.json.'),
                 TaskNotification.EVENT_WARNING,
-                'The bio service server is currently at maximum capacity. Please try again later.',
+                'No genes were found in sample.json.',
             ),
         ]
 
@@ -82,18 +82,18 @@ class NotificationServiceTests(TestCase):
 
     @patch('notifications.services._send_email_notification', return_value=True)
     def test_notification_adds_email_channel_when_send_succeeds(self, email_mock):
-        notification = notify_user_server_busy(self.user, self.task)
+        notification = notify_user_conversion_warning(self.user, self.task, 'No genes were found in sample.json.')
 
         self.assertEqual(
             notification.channels,
             [TaskNotification.CHANNEL_IN_APP, TaskNotification.CHANNEL_EMAIL],
         )
-        email_mock.assert_called_once_with(self.user, 'The bio service server is currently at maximum capacity. Please try again later.')
+        email_mock.assert_called_once_with(self.user, 'No genes were found in sample.json.')
 
     @patch('notifications.services._send_email_notification')
     def test_notify_returns_none_without_user(self, email_mock):
         TaskNotification.objects.all().delete()
-        notification = notify_user_server_busy(None, self.task)
+        notification = notify_user_conversion_warning(None, self.task, 'No genes were found in sample.json.')
 
         self.assertIsNone(notification)
         self.assertFalse(TaskNotification.objects.exists())
@@ -102,7 +102,7 @@ class NotificationServiceTests(TestCase):
     @patch('notifications.services._send_email_notification')
     def test_notify_returns_none_without_task(self, email_mock):
         TaskNotification.objects.all().delete()
-        notification = notify_user_server_busy(self.user, None)
+        notification = notify_user_conversion_warning(self.user, None, 'No genes were found in sample.json.')
 
         self.assertIsNone(notification)
         self.assertFalse(TaskNotification.objects.exists())

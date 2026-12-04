@@ -15,7 +15,6 @@ from notifications.services import (
     notify_user_conversion_failed,
     notify_user_conversion_started,
     notify_user_conversion_warning,
-    notify_user_server_busy,
 )
 
 logger = logging.getLogger(__name__)
@@ -178,7 +177,7 @@ def run_step(self, task_id):
             self.retry(countdown=RETRY_DELAY)
         except MaxRetriesExceededError:
             logger.error("Max retries exhausted starting task %s", task.id)
-            notify_user_server_busy(task.process.user, task)
+            fail_task(task, "The service that runs it was busy for too long. Run it again later.")
         return
 
     start_task(task, job_id=result.job_id)

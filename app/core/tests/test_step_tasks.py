@@ -76,13 +76,14 @@ class StepTasksTests(FlowTestMixin, TestCase):
         self.assertEqual(task.status, TaskStatus.FAILED)
         self.assertIn((TaskNotification.EVENT_FAILED, 'Error decoding JSON file.'), self.events(task))
 
-    def test_busy_service_retries_and_then_warns(self):
+    def test_busy_service_retries_and_then_fails_the_task_so_it_can_be_retried(self):
         with FakeBioService(start_behavior='busy') as bio:
             task = self.run_task(self.ont_task())
 
         self.assertGreater(len(bio.submissions_to('assembly/ont')), 1)
-        self.assertEqual(task.status, TaskStatus.PENDING)
-        self.assertEqual([event for event, _ in self.events(task)], [TaskNotification.EVENT_WARNING])
+        self.assertEqual(task.status, TaskStatus.FAILED)
+        self.assertEqual(task.failure, Failure.TRANSIENT)
+        self.assertEqual(self.events(task), [(TaskNotification.EVENT_FAILED, 'The service that runs it was busy for too long. Run it again later.')])
 
     def test_failed_and_missing_jobs_fail_the_task(self):
         cases = [
