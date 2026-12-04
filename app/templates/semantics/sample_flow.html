@@ -24,16 +24,14 @@
             Select a box to see its details.
           </p>
         </div>
-        <div class="flex flex-wrap gap-2">
-          {% include 'semantics/_provenance_downloads.html' with process_id=process.id %}
-        </div>
+        <a href="#provenance" class="btn btn-sm btn-primary"><i class="bi bi-download"></i>Download provenance</a>
       </div>
 
       {% include 'semantics/_flow_graph.html' with mode='sample' description='Data flow of this sample. The page of the sample lists the same steps and files.' %}
     </div>
   </div>
 
-  <div class="card bg-base-100 border border-base-300 shadow-sm">
+  <div id="provenance" class="scroll-mt-24 card bg-base-100 border border-base-300 shadow-sm">
     <div class="card-body gap-4">
       <div>
         <h2 class="card-title text-xl mb-1"><i class="bi bi-file-earmark-code text-primary"></i>Provenance data</h2>
