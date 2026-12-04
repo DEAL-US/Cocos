@@ -13,10 +13,10 @@
 		<div class="card-body gap-5">
 			<div class="grid gap-6 md:grid-cols-2 items-center">
 				<div class="space-y-3 max-w-3xl">
-					<span class="badge badge-primary badge-outline">Full Conversion and Prediction Workflow</span>
-					<h1 class="text-3xl md:text-4xl font-extrabold leading-tight">From a sequenced FASTQ file to ready-to-use prediction results in one guided flow</h1>
+					<span class="badge badge-primary badge-outline">Antimicrobial resistance prediction</span>
+					<h1 class="text-3xl md:text-4xl font-extrabold leading-tight">From samples to ready-to-use prediction results</h1>
 					<p class="text-base-content/75 text-base md:text-lg">
-						Assemble, annotate, and predict resistance to antibiotics in just one place. Your results will be ready in just a few steps.
+						Predict resistance to antibiotics with several models at once, and see how much to trust each result. Start from reads, an assembly or an annotation: Cocos runs the steps each model needs.
 					</p>
 				</div>
 
@@ -75,10 +75,17 @@
 				</div>
 			</div>
 			<div class="home-feature">
+				<div class="home-cap-icon"><i class="bi bi-bullseye"></i></div>
+				<div>
+					<h2 class="home-feature-title">Models for your sample</h2>
+					<p>Tell Cocos the organism, and it offers only the models built for it.</p>
+				</div>
+			</div>
+			<div class="home-feature">
 				<div class="home-cap-icon"><i class="bi bi-patch-check"></i></div>
 				<div>
 					<h2 class="home-feature-title">Every result explained</h2>
-					<p>How much to trust each prediction, and why: the genes found and how the model was built.</p>
+					<p>How much to trust each prediction, and why: whether the model was built for your organism, its training data and its quality.</p>
 				</div>
 			</div>
 			<div class="home-feature">
@@ -88,13 +95,6 @@
 					<p>Your samples and results are only visible from your account.</p>
 				</div>
 			</div>
-			<div class="home-feature">
-				<div class="home-cap-icon"><i class="bi bi-bell"></i></div>
-				<div>
-					<h2 class="home-feature-title">Notified when ready</h2>
-					<p>Assembling and annotating take from minutes to a few hours: Cocos tells you when they finish.</p>
-				</div>
-			</div>
 		</div>
 	</section>
 
@@ -102,7 +102,7 @@
 		<article class="card border border-base-300 bg-base-100 shadow-sm">
 			<div class="card-body">
 				<h2 class="card-title text-xl">Pipeline</h2>
-				<p class="text-base-content/70 mb-2">From raw sequencing reads to resistance interpretation. Start from what you have: each model asks for what it needs, and Cocos runs the steps before it.</p>
+				<p class="text-base-content/70 mb-2">From raw sequencing reads to resistance interpretation. Start from what you have (raw reads, an assembled genome or a Bakta annotation): each model asks for what it needs, and Cocos runs the steps before it and notifies you when they finish.</p>
 
 				<ul class="timeline timeline-vertical">
 					<li>
@@ -144,7 +144,7 @@
 							<div class="home-pipeline-content">
 								<h3>Prediction</h3>
 								<p>Predict the resistance to each antibiotic with the models you choose, trained or based on expert rules.</p>
-								<p class="home-io"><span>In</span><span class="badge badge-sm badge-soft badge-primary">FASTA</span><span class="badge badge-sm badge-soft badge-primary">Bakta JSON</span><span>Out</span><span class="badge badge-sm badge-soft badge-primary">Matrix · CSV</span></p>
+								<p class="home-io"><span>In</span><span class="badge badge-sm badge-soft badge-primary">FASTA</span><span class="badge badge-sm badge-soft badge-primary">Bakta JSON</span><span>Out</span><span class="badge badge-sm badge-soft badge-primary">Matrix · CSV · RDF · RO-Crate</span></p>
 							</div>
 						</div>
 					</li>
@@ -159,7 +159,7 @@
 			<div>
 				<span class="badge badge-secondary badge-outline">Open and semantic</span>
 				<h2 id="home-research-title" class="card-title text-xl mt-2">For researchers and developers</h2>
-				<p class="text-base-content/70">Models are plug-ins described in RDF: Cocos finds which ones can run on each sample, and records how every result was obtained (PROV-O), to download as RDF or as an RO-Crate.</p>
+				<p class="text-base-content/70">Models are plug-ins described with the AMRF vocabulary: Cocos finds which ones can run on each sample, and records how every result was obtained (PROV-O), to download as RDF or as an RO-Crate.</p>
 			</div>
 			<div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
 				<a class="home-link" href="{% url 'semantics:registry' %}">
