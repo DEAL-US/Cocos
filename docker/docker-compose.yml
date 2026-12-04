@@ -39,8 +39,9 @@ services:
             python manage.py runserver 0.0.0.0:8000"
     volumes:
       - ../app:/app
-    # Ejecutar con UID 1000 - No arrancar como root
-    user: "1000:1000"
+    # Not as root, but as the owner of the mounted code: deploy.py of Cocos-deployment passes the
+    # UID and GID of whoever runs it (1000 by default)
+    user: "${COCOS_UID:-1000}:${COCOS_GID:-1000}"
     ports:
       - "8080:8000"
     env_file:
@@ -63,8 +64,9 @@ services:
     command: sh -c "export PYTHONPATH=/app && celery -A app worker -l info"
     volumes:
       - ../app:/app
-    # Ejecutar con UID 1000 - No arrancar como root
-    user: "1000:1000"
+    # Not as root, but as the owner of the mounted code: deploy.py of Cocos-deployment passes the
+    # UID and GID of whoever runs it (1000 by default)
+    user: "${COCOS_UID:-1000}:${COCOS_GID:-1000}"
     env_file:
       - ../.env
     environment:
