@@ -19,6 +19,7 @@
     "tailwindcss": "^4.2.2"
   },
   "dependencies": {
+    "@zazuko/yasgui": "4.6.2",
     "cytoscape": "3.34.4",
     "cytoscape-dagre": "4.0.1"
   }

@@ -8,6 +8,9 @@ const FILES = {
   'cytoscape-dagre.min.js': 'cytoscape-dagre/dist/cytoscape-dagre.min.js',
   // The file it refers to: collectstatic stops if a static file refers to one that is missing
   'cytoscape-dagre.min.js.map': 'cytoscape-dagre/dist/cytoscape-dagre.min.js.map',
+  'yasgui.min.js': '@zazuko/yasgui/build/yasgui.min.js',
+  'yasgui.min.js.map': '@zazuko/yasgui/build/yasgui.min.js.map',
+  'yasgui.min.css': '@zazuko/yasgui/build/yasgui.min.css',
 };
 
 const root = path.join(__dirname, '..');
