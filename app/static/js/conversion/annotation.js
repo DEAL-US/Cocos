@@ -67,15 +67,5 @@ document.addEventListener('DOMContentLoaded', function () {
     syncFastaSourceGuard();
   }
 
-  ['annotation-fasta-form', 'annotation-json-form'].forEach(function (formId) {
-    const form = document.getElementById(formId);
-    if (!form) return;
-    form.addEventListener('submit', function () {
-      if (!form.checkValidity()) return;
-      const submitButton = form.querySelector('button[type="submit"]');
-      if (submitButton) submitButton.disabled = true;
-    });
-  });
-
   setActiveTab(initialActiveTab || 'fasta-panel');
 });

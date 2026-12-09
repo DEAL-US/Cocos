@@ -50,7 +50,7 @@
           </div>
         </div>
 
-        <form id="assembly-form-illumina" method="post" enctype="multipart/form-data" action="{% url 'conversion:assembly_run' %}" class="space-y-4">
+        <form id="assembly-form-illumina" data-upload method="post" enctype="multipart/form-data" action="{% url 'conversion:assembly_run' %}" class="space-y-4">
           {% csrf_token %}
           <input type="hidden" name="assembly_type" value="illumina">
 
@@ -109,7 +109,7 @@
           </div>
         </div>
 
-        <form id="assembly-form-ont" method="post" enctype="multipart/form-data" action="{% url 'conversion:assembly_run' %}" class="space-y-4">
+        <form id="assembly-form-ont" data-upload method="post" enctype="multipart/form-data" action="{% url 'conversion:assembly_run' %}" class="space-y-4">
           {% csrf_token %}
           <input type="hidden" name="assembly_type" value="ont">
 
@@ -164,4 +164,5 @@
 </div>
 
 <script src="{% static 'js/conversion/assembly.js' %}"></script>
+<script src="{% static 'js/conversion/upload.js' %}"></script>
 {% endblock %}

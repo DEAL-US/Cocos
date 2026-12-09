@@ -51,7 +51,7 @@
           </div>
         </div>
 
-        <form id="annotation-fasta-form" method="post" enctype="multipart/form-data" action="{% url 'conversion:start_annotation_task' %}" class="space-y-4">
+        <form id="annotation-fasta-form" data-upload method="post" enctype="multipart/form-data" action="{% url 'conversion:start_annotation_task' %}" class="space-y-4">
           {% csrf_token %}
           <fieldset class="fieldset bg-base-200 border border-base-300 rounded-box p-4 assembly-interactive">
             <legend class="fieldset-legend text-base font-semibold">Select or upload a FASTA file</legend>
@@ -128,7 +128,7 @@
           </div>
         </div>
 
-        <form id="annotation-json-form" method="post" enctype="multipart/form-data" action="{% url 'conversion:annotation_from_json' %}" class="space-y-4">
+        <form id="annotation-json-form" data-upload method="post" enctype="multipart/form-data" action="{% url 'conversion:annotation_from_json' %}" class="space-y-4">
           {% csrf_token %}
 
           <fieldset class="fieldset bg-base-200 border border-base-300 rounded-box p-4 assembly-interactive">
@@ -168,4 +168,5 @@
 </div>
 
 <script src="{% static 'js/conversion/annotation.js' %}"></script>
+<script src="{% static 'js/conversion/upload.js' %}"></script>
 {% endblock %}
