@@ -11,10 +11,17 @@
  *   placeholder  — trigger placeholder text (default: "Select options…")
  *   max-tags     — max individual tags shown before collapsing (default: 20)
  *   name         — name used when reading .value or submitting a form
+ *   disabled-placeholder — placeholder text while it is disabled
  *
  * Properties:
  *   el.value     — returns array of selected values
  *   el.selected  — returns array of { value, label } objects
+ *   el.disabled  — whether it can be opened
+ *
+ * Methods:
+ *   el.restrict(details) — show only the options whose values are keys of the Map `details`,
+ *                          each with its value as a detail text ('' for none); null shows all.
+ *                          Selected options that are no longer shown are deselected.
  *
  * Events:
  *   "change"     — fired on every selection change, detail: { value, selected }
@@ -30,6 +37,7 @@ class MultiSelect extends HTMLElement {
       value:    o.getAttribute('value') ?? o.textContent.trim(),
       label:    o.textContent.trim(),
       selected: o.hasAttribute('selected'),
+      detail:   '',
     }));
 
     this._selected = new Set(
@@ -37,6 +45,8 @@ class MultiSelect extends HTMLElement {
     );
 
     this._filtered = [...this._options];
+    this._shown = null;  // Map of the values shown to their detail, or null for all
+    this._query = '';
     this._open = false;
 
     this._render();
@@ -53,6 +63,30 @@ class MultiSelect extends HTMLElement {
     return this._options
       .filter(o => this._selected.has(o.value))
       .map(({ value, label }) => ({ value, label }));
+  }
+
+  get disabled() {
+    return this.hasAttribute('disabled');
+  }
+
+  set disabled(disabled) {
+    this.toggleAttribute('disabled', disabled);
+    if (!this._els) return;
+    if (disabled) this._closeDropdown();
+    this._els.wrapper.classList.toggle('ms-disabled', disabled);
+    this._els.placeholder.textContent = (disabled && this.getAttribute('disabled-placeholder')) || this._placeholder;
+  }
+
+  restrict(details) {
+    this._shown = details;
+    this._options.forEach(o => { o.detail = details ? (details.get(o.value) || '') : ''; });
+    const before = this._selected.size;
+    if (details) {
+      this._selected.forEach(value => { if (!details.has(value)) this._selected.delete(value); });
+    }
+    this._applyFilter();
+    this._renderTags();
+    if (this._selected.size !== before) this._emit();
   }
 
   /* ── internal rendering ─────────────────────────────────────── */
@@ -91,6 +125,13 @@ class MultiSelect extends HTMLElement {
 
     this._renderOptions();
     this._renderTags();
+    this.disabled = this.disabled;
+  }
+
+  _applyFilter() {
+    this._filtered = this._options.filter(o =>
+      (!this._shown || this._shown.has(o.value)) && o.label.toLowerCase().includes(this._query));
+    this._renderOptions();
   }
 
   _renderOptions() {
@@ -108,6 +149,12 @@ class MultiSelect extends HTMLElement {
       div.className = 'ms-option' + (this._selected.has(opt.value) ? ' selected' : '');
       div.dataset.value = opt.value;
       div.innerHTML = `<span class="ms-tick">✓</span><span class="ms-opt-label">${opt.label}</span>`;
+      if (opt.detail) {
+        const detail = document.createElement('span');
+        detail.className = 'ms-opt-detail';
+        detail.textContent = opt.detail;
+        div.appendChild(detail);
+      }
       div.addEventListener('click', e => {
         e.stopPropagation();
         this._toggle(opt.value);
@@ -160,12 +207,11 @@ class MultiSelect extends HTMLElement {
   _attachEvents() {
     const { trigger, dropdown, search, selAll } = this._els;
 
-    trigger.addEventListener('click', () => this._toggleDropdown());
+    trigger.addEventListener('click', () => { if (!this.disabled) this._toggleDropdown(); });
 
     search.addEventListener('input', () => {
-      const q = search.value.toLowerCase();
-      this._filtered = this._options.filter(o => o.label.toLowerCase().includes(q));
-      this._renderOptions();
+      this._query = search.value.toLowerCase();
+      this._applyFilter();
     });
     search.addEventListener('click', e => e.stopPropagation());
 

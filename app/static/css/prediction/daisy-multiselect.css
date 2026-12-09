@@ -232,6 +232,18 @@ multi-select {
   padding-left: 2px;
 }
 
+.ms-opt-detail {
+  margin-left: 12px;
+  font-size: 12px;
+  text-align: right;
+  color: color-mix(in oklch, var(--color-base-content, #111) 55%, transparent);
+}
+
+.ms-disabled .ms-trigger {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
 .ms-no-results {
   display: none;
   padding: 20px;
