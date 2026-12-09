@@ -223,6 +223,11 @@ class SparqlEndpointTests(ConversionFlowMixin, TestCase):
                                method='post', content_type='application/sparql-query')
         self.assertIn((MODEL, SCHEMA.taxonomicRange, None), Graph().parse(data=construct.content, format='turtle'))
 
+    def test_the_query_editor_is_public_and_queries_this_endpoint(self):
+        self.client.logout()
+        response = self.client.get(reverse('semantics:query_editor'))
+        self.assertContains(response, f'data-endpoint="http://testserver{reverse("semantics:sparql")}"')
+
     def test_without_a_query_it_describes_itself(self):
         response = self.client.get(reverse('semantics:sparql'), HTTP_ACCEPT='text/turtle')
 

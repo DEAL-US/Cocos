@@ -1,0 +1,8 @@
+/* Wide results scroll inside the card instead of overflowing it */
+#query-editor {
+  min-width: 0;
+}
+
+#query-editor .yasr_results {
+  overflow-x: auto;
+}

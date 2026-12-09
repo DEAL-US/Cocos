@@ -11,6 +11,7 @@ urlpatterns = [
          name='prediction_crate'),
     path('sparql', views.sparql_view, name='sparql'),
     path('registry/', views.registry_view, name='registry'),
+    path('registry/query', views.query_editor_view, name='query_editor'),
     path('registry.ttl', views.registry_dump_view, name='registry_dump'),
     path('.well-known/void', views.void_view, name='void'),
     path('step/<str:key>', views.step_view, name='step'),

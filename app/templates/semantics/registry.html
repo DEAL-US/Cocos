@@ -50,7 +50,10 @@
 
   <div id="sparql" class="scroll-mt-24 card bg-base-100 border border-base-300 shadow-sm">
     <div class="card-body">
-      <h2 class="card-title text-xl"><i class="bi bi-search text-primary"></i>SPARQL endpoint</h2>
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <h2 class="card-title text-xl"><i class="bi bi-search text-primary"></i>SPARQL endpoint</h2>
+        <a class="btn btn-sm btn-primary" href="{% url 'semantics:query_editor' %}"><i class="bi bi-code-square"></i>Open the query editor</a>
+      </div>
 
       <div class="space-y-3 text-base">
         <p class="flex flex-wrap items-center gap-2">

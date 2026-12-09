@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block override_style %}
+<link rel="stylesheet" href="{% static 'vendor/yasgui.min.css' %}">
+<link rel="stylesheet" href="{% static 'css/semantics/query-editor.css' %}">
+{% endblock %}
+
+{% block page_title %}SPARQL query editor{% endblock %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-8 max-w-6xl space-y-6">
+  <div class="card bg-base-100 border border-base-300 shadow-sm">
+    <div class="card-body gap-4">
+      <div>
+        <h1 class="text-3xl font-bold mb-2">SPARQL query editor</h1>
+        <p class="text-base-content/70">
+          Query the <a class="link link-primary" href="{% url 'semantics:registry' %}">registry</a> of this Cocos
+          instance: its prediction models and processing steps, described with the
+          <a class="link link-primary" href="{% url 'semantics:vocabulary' %}">AMRF vocabulary</a>. The endpoint is read-only.
+        </p>
+      </div>
+      <div id="query-editor" data-endpoint="{{ endpoint }}"></div>
+    </div>
+  </div>
+</div>
+
+<script src="{% static 'vendor/yasgui.min.js' %}"></script>
+<script src="{% static 'js/semantics/query-editor.js' %}"></script>
+{% endblock %}

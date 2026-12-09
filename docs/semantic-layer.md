@@ -71,6 +71,8 @@ SELECT ?model ?antibiotic WHERE {
 }'
 ```
 
+In a browser, `/registry/query` (linked from the registry page) opens a query editor ([YASGUI](https://github.com/rdfjs/Yasgui)) on the endpoint.
+
 ## Sample Descriptions (RDF)
 
 Each process can be retrieved as an RDF description of the sample, for integration with other tools (it is not linked from the web interface). Only its owner can get it, logged in:

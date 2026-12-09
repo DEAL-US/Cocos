@@ -281,6 +281,13 @@ def registry_view(request):
     })
 
 
+def query_editor_view(request):
+    """A SPARQL editor (YASGUI) on the endpoint of the registry."""
+    return render(request, 'semantics/query_editor.html', {
+        'endpoint': request.build_absolute_uri(reverse('semantics:sparql')),
+    })
+
+
 @vary_on_headers('Accept')
 def void_view(request):
     """The VoID description of the registry, where VoID clients look for it (/.well-known/void).
