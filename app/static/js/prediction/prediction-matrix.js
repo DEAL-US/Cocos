@@ -172,19 +172,18 @@ function createTrustBadge(trust, model, antibiotic, result, links) {
   badge.type = 'button';
   const style = TRUST_STYLES[trust.judgement];
   badge.className = `badge badge-sm badge-soft ${style.badge} prediction-trust-badge`;
-  badge.title = 'Why? See the evidence';
+  badge.title = `Trust: ${trust.level}. See why`;
+  badge.setAttribute('aria-label', `Trust: ${trust.level}. See why`);
   badge.setAttribute('aria-haspopup', 'dialog');
+
+  const label = document.createElement('span');
+  label.textContent = 'Trust';
 
   const icon = document.createElement('i');
   icon.className = `bi ${style.icon}`;
+  icon.setAttribute('aria-hidden', 'true');
 
-  const label = document.createElement('span');
-  label.textContent = `Trust: ${trust.level}`;
-
-  const more = document.createElement('i');
-  more.className = 'bi bi-chevron-right prediction-trust-more';
-
-  badge.append(icon, label, more);
+  badge.append(label, icon);
   badge.addEventListener('click', () => openTrustDialog(trust, model, antibiotic, result, links));
   return badge;
 }
