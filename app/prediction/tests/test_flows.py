@@ -247,6 +247,13 @@ class PredictionWithPreparationTests(ConversionFlowMixin, TestCase):
         self.assertEqual(response.status_code, 200)
         return {model['model']: model for model in response.json()['models']}
 
+    def test_each_model_says_which_antibiotics_it_predicts(self):
+        with FakeBioService():
+            self.run_assembly('ont')
+        models = self.models_of(self.latest_process())
+        self.assertEqual(models['fake_constant']['antibiotics'], ['amikacin', 'ampicillin'])
+        self.assertEqual(models['fake_genes']['antibiotics'], ['amikacin'])
+
     def test_an_assembly_is_annotated_once_and_then_every_model_predicts(self):
         with FakeBioService():
             self.run_assembly('ont')

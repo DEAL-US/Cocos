@@ -73,6 +73,7 @@ def describe_compatibility(process):
             'model': result.model,
             'label': get_model_label(result.model),
             'version': get_model_version(result.model),
+            'antibiotics': list(get_model_supported_antibiotics(result.model)),
             'status': result.status.value,
             'steps': [describe_step(get_step(step.step)) for step in result.steps],
             'reasons': list(result.reasons),

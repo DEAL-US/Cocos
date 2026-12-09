@@ -84,7 +84,23 @@ document.addEventListener('DOMContentLoaded', function () {
     const selected = models.filter(model => model.selected);
     modelsChips.replaceChildren(...(selected.length ? selected.map(renderChip) : [chipsPlaceholder]));
 
+    renderAntibiotics(selected);
     updateButtonsState();
+  }
+
+  // Only the antibiotics of the selected models can be chosen, each with the models that predict
+  // it when there are several
+  function renderAntibiotics(selected) {
+    if (!antibioticsSelectEl || !antibioticsSelectEl.restrict) {
+      return;
+    }
+    const predictedBy = new Map();
+    selected.forEach(model => model.antibiotics.forEach(antibiotic => {
+      predictedBy.set(antibiotic, [...(predictedBy.get(antibiotic) || []), model.label || model.model]);
+    }));
+    antibioticsSelectEl.disabled = !selected.length;
+    antibioticsSelectEl.restrict(new Map([...predictedBy].map(([antibiotic, names]) =>
+      [antibiotic, selected.length > 1 ? names.join(', ') : ''])));
   }
 
   function renderMessage() {

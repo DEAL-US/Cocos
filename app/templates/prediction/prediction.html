@@ -119,9 +119,9 @@
       <fieldset class="fieldset bg-base-200 border border-base-300 rounded-box p-4">
         <legend class="fieldset-legend text-base font-semibold">Antibiotics</legend>
 
-        <p class="text-sm opacity-70 mb-3">Select the antibiotics for which you want predictions.</p>
+        <p class="text-sm opacity-70 mb-3">Select the antibiotics for which you want predictions, among those the selected models predict.</p>
 
-        <multi-select placeholder="Select antibiotics…" id="antibiotics-select" class="multiselect w-full">
+        <multi-select placeholder="Select antibiotics…" disabled disabled-placeholder="Select models first" id="antibiotics-select" class="multiselect w-full">
           {% for value, label in available_antibiotics %}
             <ms-option value="{{ value }}">{{ label }}</ms-option>
           {% empty %}
