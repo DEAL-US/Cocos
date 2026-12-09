@@ -153,6 +153,18 @@ class AssemblyFlowTests(ConversionFlowMixin, TestCase):
         self.assertFalse(ProcessGroup.objects.exists())
 
 
+    def test_the_upload_page_is_answered_in_json(self):
+        with FakeBioService():
+            response = self.client.post(reverse('conversion:assembly_run'), HTTP_ACCEPT='application/json',
+                                        data={'assembly_type': 'ont', 'fastq_file': fastq()})
+            self.assertEqual(response.json(), {'redirect': reverse('conversion:process_status', args=[self.latest_process().id])})
+
+            response = self.client.post(reverse('conversion:assembly_run'), HTTP_ACCEPT='application/json',
+                                        data={'assembly_type': 'pacbio', 'fastq_file': fastq()})
+            self.assertEqual(response.status_code, 400)
+            self.assertIn('error', response.json())
+
+
 class AnnotationFlowTests(ConversionFlowMixin, TestCase):
     def test_annotation_of_uploaded_fasta_produces_genes(self):
         with FakeBioService() as bio:

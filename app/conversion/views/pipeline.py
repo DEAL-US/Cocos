@@ -1,6 +1,8 @@
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
+from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.views.decorators.http import require_POST
 
 from bioservice.steps import installed_tools
@@ -16,6 +18,26 @@ from ..services.pipeline import (
     start_assembly, 
     start_json_processing
 )
+
+def _wants_json(request):
+    """Whether the form was sent by js/conversion/upload.js, which shows the progress of the upload."""
+    return request.headers.get('Accept') == 'application/json'
+
+
+def _started(request, process, message):
+    """Take the user to the page of the sample whose processing has just started."""
+    messages.info(request, message)
+    url = reverse('conversion:process_status', args=[process.id])
+    return JsonResponse({'redirect': url}) if _wants_json(request) else redirect(url)
+
+
+def _rejected(request, error, page):
+    """Tell the user why the form was rejected: on the form itself, or in `page()` without JS."""
+    if _wants_json(request):
+        return JsonResponse({'error': str(error)}, status=400)
+    messages.error(request, str(error))
+    return page()
+
 
 def _expected_software(step_key):
     """Labels of what a new task of a step would use (e.g. 'Bakta 1.12.1'), or None if unknown."""
@@ -90,13 +112,9 @@ def start_assembly_task(request):
             assembler=request.POST.get('assembler', ''),
         )
     except ValueError as e:
-        messages.error(request, str(e))
-        return redirect('conversion:assembly_ui')
+        return _rejected(request, e, lambda: redirect('conversion:assembly_ui'))
 
-    message = (f"Assembly task started for file {fastq.name}. You will be notified when it's complete.")
-    messages.info(request, message)
-
-    return redirect('conversion:process_status', process_id=process.id)
+    return _started(request, process, f"Assembly task started for file {fastq.name}. You will be notified when it's complete.")
 
 
 @login_required
@@ -124,12 +142,10 @@ def start_annotation_task(request):
             message = f'The annotation of the sample {process.name} has started. You will be notified when it is complete.'
 
     except ValueError as e:
-        messages.error(request, str(e))
-        return render(request, 'conversion/annotation.html', _annotation_context(request, active_tab='fasta'))
+        return _rejected(request, e, lambda: render(request, 'conversion/annotation.html',
+                                                    _annotation_context(request, active_tab='fasta')))
 
-    messages.info(request, message)
-
-    return redirect('conversion:process_status', process_id=process.id)
+    return _started(request, process, message)
 
 @require_POST
 @login_required
@@ -148,12 +164,10 @@ def parse_feature_file(request):
         )
 
     except ValueError as e:
-        messages.error(request, str(e))
-        return render(request, 'conversion/annotation.html', _annotation_context(request, active_tab='json'))
+        return _rejected(request, e, lambda: render(request, 'conversion/annotation.html',
+                                                    _annotation_context(request, active_tab='json')))
 
-    messages.info(request, f"Cocos is reading the genes of the sample {process.name}. You will be notified when it is done.")
-
-    return redirect('conversion:process_status', process_id=process.id)
+    return _started(request, process, f"Cocos is reading the genes of the sample {process.name}. You will be notified when it is done.")
 
 
 @require_POST
