@@ -6,8 +6,11 @@ resolve once w3id redirects them here. Browsers get HTML; RDF clients get Turtle
 """
 import os
 import re
+import signal
 import tempfile
+import threading
 import zipfile
+from contextlib import contextmanager
 
 from django.contrib.auth.decorators import login_required
 from django.http import FileResponse, Http404, HttpResponse
@@ -54,6 +57,8 @@ RESULT_FORMATS = {  # SELECT and ASK results, by media type
     'text/csv': 'csv',
 }
 MAX_QUERY_LENGTH = 10_000
+QUERY_TIME_LIMIT = 10  # seconds
+MAX_RESULT_ROWS = 10_000
 
 
 # --- Content negotiation
@@ -186,7 +191,8 @@ def sparql_view(request):
 
     A GET with no query gets the Service Description of the endpoint. SELECT and ASK results are
     JSON (default), XML or CSV (only SELECT); CONSTRUCT and DESCRIBE results are Turtle (default) or JSON-LD. The usual prefixes (schema, edam, obo, amrf...) are predefined.
-    Updates, SERVICE (queries to other endpoints) and queries over MAX_QUERY_LENGTH are refused.
+    Updates, SERVICE (queries to other endpoints) and queries over MAX_QUERY_LENGTH are refused, and
+    so are queries that run longer than QUERY_TIME_LIMIT or give more than MAX_RESULT_ROWS rows.
     """
     if request.method == 'OPTIONS':
         return _cors(HttpResponse())
@@ -212,16 +218,46 @@ def sparql_view(request):
         return _error('SERVICE (queries to other endpoints) is not allowed.')
 
     accept = request.headers.get('Accept', '')
+    registry = registry_graph()
     try:  # a valid query rdflib cannot answer here (e.g. GRAPH over a single graph, ASK as CSV) is the client's
-        result = registry_graph().query(prepared)
-        if result.type in ('SELECT', 'ASK'):
-            media_type = next((media for media in RESULT_FORMATS if media in accept), 'application/sparql-results+json')
-            return _cors(HttpResponse(result.serialize(format=RESULT_FORMATS[media_type]),
-                                      content_type=f'{media_type}; charset=utf-8'))
-        graph = bind_prefixes(Graph()) + result.graph
+        with _time_limit(QUERY_TIME_LIMIT):
+            result = registry.query(prepared)
+            if result.type == 'SELECT' and len(result.bindings) > MAX_RESULT_ROWS:
+                return _error(f'The query gives more than {MAX_RESULT_ROWS} rows. Add a LIMIT or narrow it.')
+            if result.type in ('SELECT', 'ASK'):
+                media_type = next((media for media in RESULT_FORMATS if media in accept), 'application/sparql-results+json')
+                return _cors(HttpResponse(result.serialize(format=RESULT_FORMATS[media_type]),
+                                          content_type=f'{media_type}; charset=utf-8'))
+            graph = bind_prefixes(Graph()) + result.graph
+    except QueryTimeout:
+        return _error(f'The query took longer than {QUERY_TIME_LIMIT} s. Add a LIMIT or narrow its patterns.')
     except Exception as error:  # rdflib raises plain Exceptions for these
         return _error(f'The endpoint cannot answer this query: {error}')
     return rdf_response(graph, rdf_format(request, html=False))
+
+
+class QueryTimeout(Exception):
+    pass
+
+
+@contextmanager
+def _time_limit(seconds):
+    """Interrupt the code inside after `seconds`. Only where a timer signal can do it: in the main
+    thread on POSIX, as in the gunicorn workers of production; elsewhere there is no limit."""
+    if not hasattr(signal, 'setitimer') or threading.current_thread() is not threading.main_thread():
+        yield
+        return
+
+    def interrupt(signum, frame):
+        raise QueryTimeout()
+
+    previous = signal.signal(signal.SIGALRM, interrupt)
+    signal.setitimer(signal.ITIMER_REAL, seconds)
+    try:
+        yield
+    finally:
+        signal.setitimer(signal.ITIMER_REAL, 0)
+        signal.signal(signal.SIGALRM, previous)
 
 
 def _service_description(request):

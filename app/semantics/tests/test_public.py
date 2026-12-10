@@ -1,4 +1,7 @@
 import json
+import signal
+from unittest import skipUnless
+from unittest.mock import patch
 
 from django.test import TestCase
 from django.urls import reverse, set_script_prefix
@@ -258,6 +261,18 @@ class SparqlEndpointTests(ConversionFlowMixin, TestCase):
         for label, query in cases.items():
             with self.subTest(label):
                 self.assertEqual(self.query(query).status_code, 400)
+
+    @patch('semantics.views.MAX_RESULT_ROWS', 1)
+    def test_queries_with_too_many_rows_are_refused(self):
+        response = self.query('SELECT ?s WHERE { ?s ?p ?o }')
+        self.assertContains(response, 'more than 1 rows', status_code=400)
+        self.assertEqual(self.query('SELECT ?s WHERE { ?s ?p ?o } LIMIT 1').status_code, 200)
+
+    @skipUnless(hasattr(signal, 'setitimer'), 'the time limit needs a timer signal (POSIX)')
+    @patch('semantics.views.QUERY_TIME_LIMIT', 0.01)
+    def test_queries_that_run_too_long_are_stopped(self):
+        response = self.query('SELECT (COUNT(*) AS ?n) WHERE { ?a ?b ?c . ?d ?e ?f . ?g ?h ?i }')
+        self.assertContains(response, 'took longer than', status_code=400)
 
     def test_valid_queries_it_cannot_answer_are_bad_requests_not_server_errors(self):
         cases = {  # the registry is one graph, not a dataset; CSV is only defined for SELECT results
