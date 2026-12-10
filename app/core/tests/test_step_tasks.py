@@ -1,5 +1,6 @@
 """run_step and poll_step on single tasks, with Celery running eagerly and the fake bio service."""
 import json
+from datetime import timedelta
 
 from celery.exceptions import WorkerLostError
 from celery.signals import task_failure, worker_ready
@@ -10,7 +11,7 @@ from django.utils import timezone
 from conversion.models import ConversionTask
 from core.models import Failure, File, AnnotatedGene, ProcessGroup, TaskStatus
 from core.steps import get_step
-from core.tasks import LOST_REASON, failure_message, poll_step, run_step
+from core.tasks import LOST_REASON, MAX_JOB_TIME, failure_message, poll_step, run_step
 from core.testing import ASSEMBLY_FASTA, BAKTA_JSON, FakeBioService, FlowTestMixin
 from notifications.models import TaskNotification
 
@@ -131,6 +132,24 @@ class StepTasksTests(FlowTestMixin, TestCase):
         task.external_job_id = job_id
         task.save()
         return task
+
+    def test_a_long_job_is_followed_beyond_the_retries_for_errors(self):
+        with FakeBioService(status_sequence=['running'] * 150 + ['assembled']):
+            task = self.run_task(self.ont_task())
+
+        self.assertEqual(task.status, TaskStatus.COMPLETED)
+
+    def test_a_job_that_runs_for_too_long_fails_the_task(self):
+        with FakeBioService(status_sequence=['running']) as bio:
+            task = self.running(self.ont_task(), job_id=bio._new_job('assembly', False))
+            task.started_at = timezone.now() - MAX_JOB_TIME - timedelta(minutes=1)
+            task.save()
+            poll_step.delay(task.id)
+
+        task.refresh_from_db()
+        self.assertEqual(task.status, TaskStatus.FAILED)
+        self.assertIn((TaskNotification.EVENT_FAILED, failure_message(task, reason='the service that runs it took too long')),
+                      self.events(task))
 
     def test_task_whose_worker_process_died_is_failed(self):
         task = self.running(self.make_task('extract_bakta_json', {

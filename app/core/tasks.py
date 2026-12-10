@@ -1,5 +1,6 @@
 """Celery tasks that run one task of a process: run_step starts it and poll_step follows external jobs."""
 import logging
+from datetime import timedelta
 
 from celery import shared_task
 from celery.exceptions import MaxRetriesExceededError, WorkerLostError
@@ -21,6 +22,8 @@ logger = logging.getLogger(__name__)
 
 MAX_TRIES = 100
 RETRY_DELAY = 60
+# How long Cocos waits for an external job, queue included, before giving up on it
+MAX_JOB_TIME = timedelta(days=2)
 
 
 def _get_task(task_id):
@@ -231,10 +234,12 @@ def poll_step(self, task_id):
         complete_task(task)
         return
 
-    try:
-        self.retry(countdown=RETRY_DELAY)
-    except MaxRetriesExceededError:
-        fail_task(task, "Max retries exceeded while polling status", reason="Cocos lost contact with the service that runs it")
+    if timezone.now() - task.started_at > MAX_JOB_TIME:
+        fail_task(task, f"The job did not finish within {MAX_JOB_TIME}",
+                  reason="the service that runs it took too long")
+        return
+    # A new poll, not a retry: waiting for a long job must not use up the retries for errors
+    poll_step.apply_async((task.id,), countdown=RETRY_DELAY)
 
 
 # --- Tasks whose worker process died (out of memory, restart): Celery never runs their except clause.
