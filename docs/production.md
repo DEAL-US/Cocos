@@ -5,7 +5,7 @@ nav_order: 3
 
 # Production
 
-The production stack of Cocos (`docker/docker-compose.prod.yml`) is:
+In production, Cocos runs in the five containers of `docker/docker-compose.prod.yml`.
 
                          Nginx
                            │
@@ -27,74 +27,75 @@ The production stack of Cocos (`docker/docker-compose.prod.yml`) is:
 | `cocos-postgres` | PostgreSQL               |
 | `cocos-redis`    | Redis, the Celery broker |
 
-Nginx is the public entry point, on port 80 (`COCOS_HTTP_PORT` changes it), and acts as a reverse proxy for the Django application; the Django/Gunicorn container is not exposed to the host. Nginx serves HTTP only: for HTTPS, put in front a proxy that holds the certificate, such as the web server of the machine. The application data and uploaded files are stored in Docker volumes. The web and worker containers run as the unprivileged user `app`, not as root. The image compiles the CSS and copies the JavaScript libraries when it is built.
+Only Nginx is reachable from outside, on port 80. It serves plain HTTP, so for HTTPS put another proxy in front of it, such as the web server of the machine.
 
-Cocos reaches the bio service (assembly and annotation) at `ANNOTATION_BASE`, `http://bio-assembly-api:8000` by default, through the `cocos-network` Docker network. The bio service has no authentication and publishes no ports, so users only reach it through Cocos. It lives in the [Cocos-deployment](https://github.com/DEAL-US/Cocos-deployment) repository, whose README explains how to start it. It annotates with a Bakta database, light or full, which has to be downloaded before the first deployment (see [Bakta database](https://github.com/DEAL-US/Cocos-deployment#bakta-database)).
+The database and the uploaded files are kept in Docker volumes, so they survive when the containers are rebuilt.
 
-The models that run outside Cocos (such as AMRFinderPlus) run in the model service, at `MODEL_SERVICE_BASE`, `http://model-api:8000` by default, also through `cocos-network` and also without authentication or published ports. It lives in Cocos-deployment too, and `deploy.py --prod` starts it.
+Cocos also needs the bio service and the model service of [Cocos-deployment](https://github.com/DEAL-US/Cocos-deployment). They are only reachable through Cocos. The bio service needs a Bakta database, downloaded once before the first deployment. Its README explains [how to download it](https://github.com/DEAL-US/Cocos-deployment#bakta-database).
 
 ## Configuration
 
-The configuration is in `.env.prod`, which is not committed. The setup script prepares it. From the `cocos` folder run:
+The configuration should be done in `.env.prod`. The setup script prepares it by copying the example file (`.env.prod.example`). Run it from the `cocos` folder.
 
 ```bash
 python scripts/setup_prod.py
 ```
 
-It creates `.env.prod` from `.env.prod.example` if needed, generates the Django secret key and the database password while they still have their example values, and lists the values you still have to fill in. Values that are already set are never overwritten.
+The script creates `.env.prod` if it does not exist and generates the secret key and the database password. Then it lists the values that you still have to fill in. It never overwrites a value that is already set.
 
-To do it by hand instead, copy `.env.prod.example` to `.env.prod` and replace its example values:
+To prepare it by hand instead, copy `.env.prod.example` to `.env.prod` and fill in these values.
 
-| Variable                                            | Value                                                                 |
-| --------------------------------------------------- | --------------------------------------------------------------------- |
-| `DJANGO_SECRET_KEY`                                 | A long random key (see below)                                         |
-| `DJANGO_ALLOWED_HOSTS`                              | The domain of the deployment, e.g. `cocos.example.com`                |
-| `DJANGO_CSRF_TRUSTED_ORIGINS`                       | Its HTTPS origin, e.g. `https://cocos.example.com`                    |
-| `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD` | The database the PostgreSQL container creates, with a strong password |
-| `DB_NAME`, `DB_USER`, `DB_PASSWORD`                 | The same values as `POSTGRES_*`: Django connects to that database     |
-| `DB_HOST`                                           | `cocos-postgres`, the PostgreSQL container                            |
-| `EMAIL_ENABLED`                                     | `1` to offer and send email notifications; with `0`, the default, the profile hides them |
-| `SENDGRID_API_KEY`, `DEFAULT_FROM_EMAIL`            | For email notifications                                               |
-| `COCOS_PUBLIC_URL` (optional)                       | The address of Cocos, e.g. `https://cocos.example.com`: each email then links to its sample |
-| `COCOS_MIN_FREE_DISK_GB` (optional)                 | Uploads are refused when they would leave less free disk than this |
-| `COCOS_USER_QUOTA_GB` (optional)                    | The space the files of each user can take, uploads and results    |
+| Variable                                            | Value                                                  |
+| --------------------------------------------------- | ------------------------------------------------------ |
+| `DJANGO_SECRET_KEY`                                 | A long random key                                      |
+| `DJANGO_ALLOWED_HOSTS`                              | The domain of the deployment, e.g. `cocos.example.com` |
+| `DJANGO_CSRF_TRUSTED_ORIGINS`                       | Its HTTPS address, e.g. `https://cocos.example.com`    |
+| `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD` | The database to create, with a strong password         |
+| `DB_NAME`, `DB_USER`, `DB_PASSWORD`                 | The same values as `POSTGRES_*`                        |
 
-To serve Cocos under a subpath of another site, e.g. `https://example.com/cocos/`, set `SCRIPT_NAME=/cocos`: Gunicorn and Django then build every link, static file and email with that prefix.
-
-`ANNOTATION_BASE` and `MODEL_SERVICE_BASE` already point to the bio service and the model service of Cocos-deployment.
-
-Generate a Django secret key with:
+This command generates a secret key.
 
 ```bash
 python -c "from django.core.management.utils import get_random_secret_key; print(get_random_secret_key())"
 ```
 
-With `DJANGO_DEBUG=0`, Django refuses to start (`ImproperlyConfigured`) if `DJANGO_SECRET_KEY` or `DB_PASSWORD` is not set: they have defaults only in development.
+These other values are optional.
+
+| Variable                                                  | Value                                                              |
+| --------------------------------------------------------- | ------------------------------------------------------------------ |
+| `COCOS_HTTP_PORT`                                         | Port of Nginx, 80 by default                                       |
+| `SCRIPT_NAME`                                             | A subpath to serve Cocos under, e.g. `/cocos`                      |
+| `EMAIL_ENABLED`, `SENDGRID_API_KEY`, `DEFAULT_FROM_EMAIL` | `EMAIL_ENABLED=1` turns on email notifications, sent with SendGrid |
+| `COCOS_PUBLIC_URL`                                        | The address of Cocos, used in the links of the emails              |
+| `COCOS_MIN_FREE_DISK_GB`                                  | Free disk below which new uploads are refused                      |
+| `COCOS_USER_QUOTA_GB`                                     | Space that the files of each user can take                         |
 
 ### Trust rules
 
-To adapt the trust of the predictions to the laboratory (its thresholds, which rules apply, their texts), copy the rules of Cocos to `config/` and edit the copy. From the `cocos` folder:
+The trust of the predictions follows the rules in `app/trust_rules.toml`. To adapt them to a specific deployment, copy them to `config/` and edit the copy.
 
 ```bash
 cp app/trust_rules.toml config/
 ```
 
-The compose files mount `config/`, and Cocos reads the rules each time it judges a prediction, so a change applies at once, without rebuilding or restarting. Delete the copy to go back to the rules of Cocos. If the copy has a mistake, the predictions are shown without their trust until it is fixed; `docker exec cocos-web python manage.py check` says what is wrong.
+Changes apply at once, without restarting. To go back to the default rules, delete the copy.
+
+If the copy has a mistake, predictions are shown without their trust. The following command can be used to check what is wrong.
+
+```bash
+docker exec cocos-web python manage.py check
+```
 
 ## Start
 
-From [Cocos-deployment](https://github.com/DEAL-US/Cocos-deployment), `python deploy.py --prod` starts the bio service and this stack, after running `setup_prod.py` on `.env.prod`.
+From [Cocos-deployment](https://github.com/DEAL-US/Cocos-deployment), `python deploy.py --prod` starts Cocos together with the two services. If `.env.prod` is not ready, it starts nothing and says what is missing.
 
-To start only this stack, when `setup_prod.py` reports that `.env.prod` is ready, run:
+To start only Cocos, run this from the `cocos` folder.
 
 ```bash
 python scripts/setup_prod.py --start
 ```
 
-or by hand, from the `cocos/docker` folder:
+Once started, Cocos answers on the port of Nginx, or on the domain set in `DJANGO_ALLOWED_HOSTS`.
 
-```bash
-docker compose --env-file ../.env.prod -f docker-compose.prod.yml -p cocos-prod up --build -d
-```
-
-Cocos is then at `http://localhost` (port 80), or at its domain.
+To update a deployment, run `git pull --recurse-submodules` in Cocos-deployment and then `python deploy.py --prod` again.
