@@ -69,12 +69,13 @@ def software_label(entry):
 def used_software_labels(task):
     """What a finished task used, for people: its tools and databases first, Cocos last."""
     entries = sorted(task.software, key=lambda entry: entry.get('name') == 'Cocos')
-    return [software_label(entry) for entry in entries]
+    return software_labels(entries)
 
 
 def software_labels(entries):
-    """The labels of some software entries (e.g. Step.expected_software()), or None if unknown."""
-    return None if entries is None else [software_label(entry) for entry in entries]
+    """The labels of some software entries (e.g. Step.expected_software()), each once, or None if
+    unknown. A model and the tool it runs may have the same name and version."""
+    return None if entries is None else list(dict.fromkeys(software_label(entry) for entry in entries))
 
 
 class Step:

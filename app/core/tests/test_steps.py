@@ -241,3 +241,8 @@ class SoftwareLabelTests(SimpleTestCase):
         task = mock.Mock(software=[{'name': 'Cocos', 'version': '1.0', 'type': 'tool'},
                                    {'name': 'Raven', 'version': '1.8.3', 'type': 'tool'}])
         self.assertEqual(used_software_labels(task), ['Raven 1.8.3', 'Cocos 1.0'])
+
+    def test_a_model_and_the_tool_it_runs_are_shown_once_if_they_read_the_same(self):
+        task = mock.Mock(software=[{'name': 'AMRFinderPlus', 'version': '4.2.7', 'type': 'model'},
+                                   {'name': 'AMRFinderPlus', 'version': '4.2.7', 'type': 'tool'}])
+        self.assertEqual(used_software_labels(task), ['AMRFinderPlus 4.2.7'])
