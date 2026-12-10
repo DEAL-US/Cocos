@@ -11,7 +11,7 @@ from django.utils import timezone
 from conversion.models import ConversionTask
 from core.models import Failure, File, AnnotatedGene, ProcessGroup, TaskStatus
 from core.steps import get_step
-from core.tasks import LOST_REASON, MAX_JOB_TIME, failure_message, poll_step, run_step
+from core.tasks import LOST_REASON, MAX_JOB_TIME, UNREACHABLE_REASON, failure_message, poll_step, run_step
 from core.testing import ASSEMBLY_FASTA, BAKTA_JSON, FakeBioService, FlowTestMixin
 from notifications.models import TaskNotification
 
@@ -164,14 +164,26 @@ class StepTasksTests(FlowTestMixin, TestCase):
         self.assertIn('WorkerLostError', task.error)
         self.assertIn((TaskNotification.EVENT_FAILED, failure_message(task, reason=LOST_REASON)), self.events(task))
 
-    def test_other_failures_are_not_touched_by_the_lost_worker_handler(self):
-        task = self.running(self.ont_task(), job_id='job-1')
+    def test_a_task_whose_service_stays_unreachable_is_failed(self):
+        pending = self.ont_task()
+        running = self.running(self.ont_task(), job_id='job-1')
 
-        task_failure.send(sender=run_step, task_id='x', exception=ValueError('boom'), args=(task.id,), kwargs={})
-        task_failure.send(sender=poll_step, task_id='x', exception=WorkerLostError(), args=(task.id,), kwargs={})
+        task_failure.send(sender=run_step, task_id='x', exception=ConnectionError('refused'), args=(pending.id,), kwargs={})
+        task_failure.send(sender=poll_step, task_id='x', exception=ConnectionError('refused'), args=(running.id,), kwargs={})
+
+        for task in (pending, running):
+            task.refresh_from_db()
+            self.assertEqual(task.status, TaskStatus.FAILED)
+            self.assertEqual(task.failure, Failure.TRANSIENT)
+            self.assertIn((TaskNotification.EVENT_FAILED, failure_message(task, reason=UNREACHABLE_REASON)), self.events(task))
+
+    def test_a_poll_lost_with_its_worker_is_sent_again(self):
+        with FakeBioService() as bio:
+            task = self.running(self.ont_task(), job_id=bio._new_job('assembly', False))
+            task_failure.send(sender=poll_step, task_id='x', exception=WorkerLostError(), args=(task.id,), kwargs={})
 
         task.refresh_from_db()
-        self.assertEqual(task.status, TaskStatus.RUNNING)
+        self.assertEqual(task.status, TaskStatus.COMPLETED)
 
     def test_lost_worker_handler_ignores_tasks_that_are_not_running(self):
         task = self.make_task('extract_bakta_json', {
@@ -184,15 +196,15 @@ class StepTasksTests(FlowTestMixin, TestCase):
         task.refresh_from_db()
         self.assertEqual(task.status, TaskStatus.COMPLETED)
 
-    def test_worker_start_fails_local_tasks_left_running_but_not_external_ones(self):
+    def test_worker_start_fails_local_tasks_left_running_and_polls_external_ones_again(self):
         local = self.running(self.make_task('extract_bakta_json', {
             'annotation': self.make_file(File.FileType.JSON, json.dumps(BAKTA_JSON).encode(), 'annotation.json')}))
-        external = self.running(self.ont_task('assembly_ont_annotated'), job_id='job-1')
-
-        worker_ready.send(sender=None)
+        with FakeBioService() as bio:
+            external = self.running(self.ont_task(), job_id=bio._new_job('assembly', False))
+            worker_ready.send(sender=None)
 
         local.refresh_from_db()
         external.refresh_from_db()
         self.assertEqual(local.status, TaskStatus.FAILED)
         self.assertEqual(local.error, 'Worker restarted while the task was running')
-        self.assertEqual(external.status, TaskStatus.RUNNING)
+        self.assertEqual(external.status, TaskStatus.COMPLETED)

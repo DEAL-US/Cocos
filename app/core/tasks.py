@@ -242,29 +242,40 @@ def poll_step(self, task_id):
     poll_step.apply_async((task.id,), countdown=RETRY_DELAY)
 
 
-# --- Tasks whose worker process died (out of memory, restart): Celery never runs their except clause.
+# --- Tasks that Celery gave up on: their worker process died (out of memory, restart), or an error
+# such as an unreachable service outlasted the retries. Celery never runs their except clause.
 LOST_REASON = "it stopped unexpectedly, because the server ran out of memory or was restarted"
+UNREACHABLE_REASON = "Cocos could not reach the service that runs it"
 
 
 @task_failure.connect
-def fail_lost_task(sender=None, task_id=None, exception=None, args=None, kwargs=None, **_):
-    """Mark as failed a task whose worker process was killed while running it. Celery sends this
-    signal from the main worker process, which is still alive."""
-    if not isinstance(exception, WorkerLostError) or getattr(sender, 'name', None) != run_step.name:
+def fail_abandoned_task(sender=None, task_id=None, exception=None, args=None, kwargs=None, **_):
+    """Fail the task that run_step or poll_step gave up on, so that it can be retried. Celery sends
+    this signal from the main worker process, which is still alive."""
+    name = getattr(sender, 'name', None)
+    if name not in (run_step.name, poll_step.name):
         return
     cocos_task_id = (args or [None])[0] or (kwargs or {}).get('task_id')
     task = _get_task(cocos_task_id)
-    if task is not None and task.status == TaskStatus.RUNNING:
-        fail_task(task, repr(exception), reason=LOST_REASON)
+    if task is None or task.status not in (TaskStatus.PENDING, TaskStatus.RUNNING):
+        return
+    lost = isinstance(exception, WorkerLostError)
+    if lost and name == poll_step.name:
+        poll_step.apply_async((task.id,), countdown=RETRY_DELAY)  # its job goes on in the external service
+        return
+    fail_task(task, repr(exception), reason=LOST_REASON if lost else UNREACHABLE_REASON)
 
 
 @worker_ready.connect
-def fail_orphaned_tasks(**_):
+def recover_running_tasks(**_):
     """When the worker starts, no local task can still be running: fail those left as running.
-    External tasks are left alone, because their job continues in the external service.
+    The jobs of external tasks go on in their service, but their polls may have been lost with
+    the old worker: poll them again.
     This assumes a single Cocos worker: with several, a worker starting up would fail the tasks
     that another worker is running."""
     for task in Task.objects.filter(status=TaskStatus.RUNNING):
         task = task.concrete
-        if not task.get_step().is_external:
+        if task.get_step().is_external:
+            poll_step.delay(task.id)
+        else:
             fail_task(task, "Worker restarted while the task was running", reason=LOST_REASON)
