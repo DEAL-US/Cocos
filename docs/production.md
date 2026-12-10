@@ -53,6 +53,7 @@ To do it by hand instead, copy `.env.prod.example` to `.env.prod` and replace it
 | `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD` | The database the PostgreSQL container creates, with a strong password |
 | `DB_NAME`, `DB_USER`, `DB_PASSWORD`                 | The same values as `POSTGRES_*`: Django connects to that database     |
 | `DB_HOST`                                           | `cocos-postgres`, the PostgreSQL container                            |
+| `EMAIL_ENABLED`                                     | `1` to offer and send email notifications; with `0`, the default, the profile hides them |
 | `SENDGRID_API_KEY`, `DEFAULT_FROM_EMAIL`            | For email notifications                                               |
 | `COCOS_PUBLIC_URL` (optional)                       | The address of Cocos, e.g. `https://cocos.example.com`: each email then links to its sample |
 
