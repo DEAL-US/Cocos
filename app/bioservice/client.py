@@ -91,6 +91,12 @@ def annotate_from_fasta(fasta_content, threads=4):
     resp.raise_for_status()
     return resp.json()
 
+def delete_job(job_id):
+    """Delete a job and its files from the bio service. A job it no longer has is already gone."""
+    response = requests.delete(f"{BASE}/jobs/{job_id}", timeout=30)
+    if response.status_code != 404:
+        response.raise_for_status()
+
 def download_bakta_json_result(job_id):
     response = requests.get(f"{BASE}/annotation/{job_id}/download?format=json", timeout=300)
     response.raise_for_status()

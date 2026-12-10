@@ -65,6 +65,7 @@ class FakeBioService:
         self.missing_jobs = missing_jobs
         self.jobs = {}
         self.submissions = []
+        self.deleted = []
         self._mock = responses.RequestsMock(assert_all_requests_are_fired=False)
 
     # --- lifecycle
@@ -74,6 +75,7 @@ class FakeBioService:
         self._mock.add_callback(responses.POST, re.compile(rf'{base}/assembly/(ont|illumina).*'), self._submit_assembly)
         self._mock.add_callback(responses.POST, re.compile(rf'{base}/annotation/bakta/upload.*'), self._submit_annotation)
         self._mock.add_callback(responses.GET, re.compile(rf'{base}/jobs/[^/?]+$'), self._job_status)
+        self._mock.add_callback(responses.DELETE, re.compile(rf'{base}/jobs/[^/?]+$'), self._delete_job)
         assemblers = {technology: {'default': next(iter(available)), 'available': available}
                       for technology, available in ASSEMBLERS.items()}
         self._mock.add(responses.GET, f'{bio_api_client.BASE.rstrip("/")}/tools',
@@ -150,6 +152,13 @@ class FakeBioService:
             if self.error_kind is not None:
                 body['error_kind'] = self.error_kind
         return (200, {}, json.dumps(body))
+
+    def _delete_job(self, request):
+        job_id = urlparse(request.url).path.rsplit('/', 1)[-1]
+        if self.jobs.pop(job_id, None) is None:
+            return (404, {}, json.dumps({'detail': 'Job not found'}))
+        self.deleted.append(job_id)
+        return (200, {}, json.dumps({'message': 'Job deleted successfully'}))
 
     def _download_assembly(self, request):
         job_id = urlparse(request.url).path.split('/')[-2]

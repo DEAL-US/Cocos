@@ -4,6 +4,7 @@ from django.test import TestCase
 
 from bioservice.client import (
     annotate_from_fasta,
+    delete_job,
     download_assembly_fasta_result,
     download_bakta_json_result,
     get_job_software,
@@ -51,6 +52,15 @@ class BioApiClientTests(TestCase):
         response.content = b">x\nATG\n"
         mock_get.return_value = response
         self.assertEqual(download_assembly_fasta_result("job-1"), b">x\nATG\n")
+
+    @patch("bioservice.client.requests.delete")
+    def test_delete_job_accepts_a_job_the_service_no_longer_has(self, mock_delete):
+        mock_delete.return_value = MagicMock(status_code=404)
+        delete_job("job-1")
+        mock_delete.return_value = MagicMock(status_code=500, raise_for_status=MagicMock(side_effect=requests.HTTPError()))
+        with self.assertRaises(requests.HTTPError):
+            delete_job("job-1")
+        self.assertTrue(mock_delete.call_args.kwargs.get("timeout"))
 
     @patch("bioservice.client.requests.get")
     def test_no_request_waits_forever_for_the_service(self, mock_get):

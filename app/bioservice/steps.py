@@ -4,6 +4,7 @@ import logging
 import requests
 from django.core.cache import cache
 
+from core.models import TaskStatus
 from core.steps import Busy, ExternalStep, Started
 
 from . import client
@@ -52,6 +53,15 @@ class BioServiceStep(ExternalStep):
         except (requests.RequestException, ValueError):
             logger.warning('The bio service did not say why job %s failed', job_id)
             return super().job_failure(job_id)
+
+    def on_task_finished(self, task):
+        # Cocos keeps the results and the software of a completed job, so the bio service can free its disk
+        if task.status != TaskStatus.COMPLETED or not task.external_job_id:
+            return
+        try:
+            client.delete_job(task.external_job_id)
+        except requests.RequestException:
+            logger.warning('The bio service did not delete job %s', task.external_job_id)
 
     def software(self, task):
         # Asked once, when the task finishes: what the job used, as the bio service recorded it.

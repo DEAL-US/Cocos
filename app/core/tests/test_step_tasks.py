@@ -46,11 +46,12 @@ class StepTasksTests(FlowTestMixin, TestCase):
         return list(TaskNotification.objects.filter(task=task).order_by('id').values_list('event_type', 'message'))
 
     def test_external_step_runs_until_its_job_finishes(self):
-        with FakeBioService(status_sequence=['running', 'assembled', 'annotation_pending', 'annotated']):
+        with FakeBioService(status_sequence=['running', 'assembled', 'annotation_pending', 'annotated']) as bio:
             task = self.run_task(self.ont_task('assembly_ont_annotated'))
 
         self.assertEqual(task.status, TaskStatus.COMPLETED)
         self.assertTrue(task.external_job_id)
+        self.assertEqual(bio.deleted, [task.external_job_id])  # its results are in Cocos: the service frees its disk
         self.assertIsNotNone(task.started_at)
         self.assertGreaterEqual(task.finished_at, task.started_at)
         with task.output_file('assembly').file.open('rb') as f:
@@ -102,13 +103,14 @@ class StepTasksTests(FlowTestMixin, TestCase):
             ('missing job', {'missing_jobs': True}, 'the service that ran it lost the job'),
         ]
         for label, fake_options, reason in cases:
-            with self.subTest(label), FakeBioService(**fake_options):
+            with self.subTest(label), FakeBioService(**fake_options) as bio:
                 task = self.run_task(self.ont_task())
                 self.assertEqual(task.status, TaskStatus.FAILED)
                 # Which step of which sample, and whether to run it again; the error of the job stays in the task
                 permanent = task.failure == Failure.PERMANENT
                 self.assertIn((TaskNotification.EVENT_FAILED, failure_message(task, permanent, reason)), self.events(task))
                 self.assertFalse(task.task_outputs.exists())
+                self.assertEqual(bio.deleted, [])
 
     def test_results_that_cannot_be_collected_fail_after_retries(self):
         with FakeBioService(annotation_payload='not a bakta json'):
