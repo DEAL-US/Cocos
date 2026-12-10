@@ -56,6 +56,8 @@ To do it by hand instead, copy `.env.prod.example` to `.env.prod` and replace it
 | `EMAIL_ENABLED`                                     | `1` to offer and send email notifications; with `0`, the default, the profile hides them |
 | `SENDGRID_API_KEY`, `DEFAULT_FROM_EMAIL`            | For email notifications                                               |
 | `COCOS_PUBLIC_URL` (optional)                       | The address of Cocos, e.g. `https://cocos.example.com`: each email then links to its sample |
+| `COCOS_MIN_FREE_DISK_GB` (optional)                 | Uploads are refused when they would leave less free disk than this |
+| `COCOS_USER_QUOTA_GB` (optional)                    | The space the files of each user can take, uploads and results    |
 
 To serve Cocos under a subpath of another site, e.g. `https://example.com/cocos/`, set `SCRIPT_NAME=/cocos`: Gunicorn and Django then build every link, static file and email with that prefix.
 

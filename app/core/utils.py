@@ -1,7 +1,10 @@
 import hashlib
 import os
+import shutil
 import tempfile
 import zipfile
+
+from django.conf import settings
 
 # Module import: core.models imports this module at load time.
 from core import models as core_models
@@ -19,6 +22,28 @@ def sha256_of(source):
         for chunk in stream.chunks():
             digest.update(chunk)
     return digest.hexdigest()
+
+GB = 1024 ** 3
+
+
+def check_space(user, uploads):
+    """Refuse the `uploads` of `user` if storing them would leave less free disk on the server than
+    COCOS_MIN_FREE_DISK_GB, or take the files of `user` over COCOS_USER_QUOTA_GB."""
+    size = sum(upload.size for upload in uploads if upload)
+    min_free = settings.COCOS_MIN_FREE_DISK_GB
+    if min_free and shutil.disk_usage(settings.MEDIA_ROOT).free - size < min_free * GB:
+        raise ValueError('The server is running out of disk space and cannot take new files now. Please try again later.')
+    quota = settings.COCOS_USER_QUOTA_GB
+    if quota and used_space(user) + size > quota * GB:
+        raise ValueError(f'Your files can take up to {quota:g} GB, and this upload would go over it. '
+                         'Ask the administrators of this server for more space.')
+
+
+def used_space(user):
+    """Bytes taken by the files of `user`: their uploads and the results of their samples."""
+    files = (file.file for file in core_models.File.objects.filter(user=user))
+    return sum(file.size for file in files if file.storage.exists(file.name))
+
 
 def upload_file(file, user, file_type):
     """Upload a file to the system, associating it with a user and file type."""

@@ -153,6 +153,16 @@ class AssemblyFlowTests(ConversionFlowMixin, TestCase):
         self.assertFalse(ProcessGroup.objects.exists())
 
 
+    def test_an_upload_over_the_quota_of_the_user_creates_nothing(self):
+        with FakeBioService() as bio, self.settings(COCOS_USER_QUOTA_GB=1 / 1024 ** 3):
+            response = self.client.post(reverse('conversion:assembly_run'), HTTP_ACCEPT='application/json',
+                                        data={'assembly_type': 'ont', 'fastq_file': fastq()})
+        self.assertEqual(response.status_code, 400)
+        self.assertIn('would go over it', response.json()['error'])
+        self.assertEqual(bio.submissions, [])
+        self.assertFalse(ProcessGroup.objects.exists())
+        self.assertFalse(File.objects.exists())
+
     def test_the_upload_page_is_answered_in_json(self):
         with FakeBioService():
             response = self.client.post(reverse('conversion:assembly_run'), HTTP_ACCEPT='application/json',

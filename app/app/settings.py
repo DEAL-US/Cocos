@@ -222,6 +222,10 @@ COCOS_SOURCE_URL = os.getenv('COCOS_SOURCE_URL', 'https://github.com/DEAL-US/Coc
 # URL of the SPARQL endpoint of this deployment, where the VoID and Service Description send queries.
 # Its w3id IRI (the default) only names the service, so that it can be found if the server moves.
 COCOS_SPARQL_URL = os.getenv('COCOS_SPARQL_URL', 'https://w3id.org/cocos/sparql')
+# Optional limits on uploads, in GB: the disk to keep free on the server, and the space the files of
+# each user can take. Without them there is no limit.
+COCOS_MIN_FREE_DISK_GB = float(os.getenv('COCOS_MIN_FREE_DISK_GB') or 0)
+COCOS_USER_QUOTA_GB = float(os.getenv('COCOS_USER_QUOTA_GB') or 0)
 
 # Version of Cocos, recorded in the software of every task. Raise it with each release.
 COCOS_VERSION = '0.3.0-dev'

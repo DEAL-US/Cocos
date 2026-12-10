@@ -5,7 +5,7 @@ from ..steps import ONT_ASSEMBLERS
 from core.models import File, TaskStatus
 from core.orchestration import create_process, extend_plan, latest_tasks, retry_node
 from .presentation import format_process_label
-from core.utils import upload_file
+from core.utils import check_space, upload_file
 from prediction.adapters.registry import list_all_organisms
 
 ASSEMBLY_STEPS = {
@@ -83,6 +83,7 @@ def start_assembly(user, assembly_type, fastq, fastq_2=None, annotate=False, com
     if assembly_type == "ont" and fastq_2:
         raise ValueError("Second FASTQ file is only valid for Illumina assembly.")
 
+    check_space(user, [fastq, fastq_2])
     file_1 = upload_file(fastq, user=user, file_type=File.FileType.FASTQ)
     if assembly_type == "illumina":
         file_2 = upload_file(fastq_2, user=user, file_type=File.FileType.FASTQ)
@@ -152,6 +153,7 @@ def start_annotation_from_uploaded_fasta(user, fasta, complete_version, organism
     if not fasta:
         raise ValueError('No FASTA file uploaded for annotation.')
 
+    check_space(user, [fasta])
     file = upload_file(fasta, user=user, file_type=File.FileType.FASTA)
 
     nodes = [{'id': 'n1', 'step': 'bakta_annotation'}, _extraction_node('n2', ['n1'], complete_version)]
@@ -164,6 +166,7 @@ def start_json_processing(user, feature_file, complete_version=False, organism='
     if not feature_file:
         raise ValueError('Select a JSON file.')
 
+    check_space(user, [feature_file])
     file = upload_file(feature_file, user=user, file_type=File.FileType.JSON)
 
     nodes = [_extraction_node('n1', [], complete_version)]

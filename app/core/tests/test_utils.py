@@ -1,4 +1,6 @@
 import shutil
+from collections import namedtuple
+from unittest.mock import patch
 import tempfile
 import zipfile
 
@@ -7,7 +9,7 @@ from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import TestCase, override_settings
 
 from core.models import File
-from core.utils import create_file_zip, upload_file
+from core.utils import GB, check_space, create_file_zip, upload_file, used_space
 
 User = get_user_model()
 
@@ -22,6 +24,28 @@ class UtilsTests(TestCase):
     def tearDown(self):
         self.media_override.disable()
         shutil.rmtree(self.media_dir, ignore_errors=True)
+
+    def test_without_limits_any_upload_fits(self):
+        with override_settings(COCOS_MIN_FREE_DISK_GB=0, COCOS_USER_QUOTA_GB=0):
+            check_space(self.user, [SimpleUploadedFile("big.fastq.gz", b"x" * 10)])
+
+    @override_settings(COCOS_MIN_FREE_DISK_GB=5)
+    def test_uploads_are_refused_when_the_server_runs_out_of_disk(self):
+        usage = namedtuple("usage", "total used free")
+        upload = SimpleUploadedFile("reads.fastq.gz", b"x" * 10)
+        with patch("core.utils.shutil.disk_usage", return_value=usage(0, 0, 5 * GB + 10)):
+            check_space(self.user, [upload])
+        with patch("core.utils.shutil.disk_usage", return_value=usage(0, 0, 5 * GB + 9)):
+            with self.assertRaisesMessage(ValueError, "running out of disk space"):
+                check_space(self.user, [upload])
+
+    def test_each_user_can_store_up_to_their_quota(self):
+        upload_file(SimpleUploadedFile("first.fasta", b"x" * 600), self.user, File.FileType.FASTA)
+        self.assertEqual(used_space(self.user), 600)
+        with override_settings(COCOS_USER_QUOTA_GB=1000 / GB):
+            check_space(self.user, [SimpleUploadedFile("second.fasta", b"x" * 400)])
+            with self.assertRaisesMessage(ValueError, "would go over it"):
+                check_space(self.user, [SimpleUploadedFile("second.fasta", b"x" * 401)])
 
     def test_upload_file_requires_a_file(self):
         with self.assertRaises(ValueError):
