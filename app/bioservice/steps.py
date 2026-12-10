@@ -55,7 +55,6 @@ class BioServiceStep(ExternalStep):
             return super().job_failure(job_id)
 
     def on_task_finished(self, task):
-        # Cocos keeps the results and the software of a completed job, so the bio service can free its disk
         if task.status != TaskStatus.COMPLETED or not task.external_job_id:
             return
         try:
