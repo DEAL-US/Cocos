@@ -44,7 +44,6 @@ COMPRESSED = ('.gz', '.zip', '.bz2', '.xz')
 # Query to get activities that led to the prediction, from the predictions of its models back to what the user uploaded
 UPSTREAM = 'SELECT DISTINCT ?activity WHERE { ?prediction (prov:used/prov:wasGeneratedBy)* ?activity }'
 
-# Query to get details of an activity
 ACTIVITY = """
 SELECT ?name ?status ?start ?end ?error WHERE {
     OPTIONAL { ?activity schema:name ?name }
@@ -54,7 +53,6 @@ SELECT ?name ?status ?start ?end ?error WHERE {
     OPTIONAL { ?activity schema:error ?error }
 }"""
 
-# Query to get the software that ran an activity
 SOFTWARE = """
 SELECT ?agent ?name ?version ?url WHERE {
     ?activity prov:wasAssociatedWith ?agent .

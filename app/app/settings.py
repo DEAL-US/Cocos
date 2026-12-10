@@ -17,7 +17,6 @@ import sys
 from django.core.exceptions import ImproperlyConfigured
 from dotenv import load_dotenv
 
-# Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 # Configuration of the deployment that can change while Cocos runs (config/ of the repository,
@@ -28,10 +27,7 @@ CONFIG_DIR = BASE_DIR.parent / 'config'
 load_dotenv(BASE_DIR.parent / '.env')
 
 
-# Quick-start development settings - unsuitable for production
-# See https://docs.djangoproject.com/en/5.2/howto/deployment/checklist/
 
-# SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = os.getenv("DJANGO_DEBUG", "0") == "1"
 
 
@@ -45,7 +41,6 @@ def required_in_production(name, development_default):
     return development_default
 
 
-# SECURITY WARNING: keep the secret key used in production secret!
 SECRET_KEY = required_in_production("DJANGO_SECRET_KEY", "django-insecure-development-only-key")
 
 ALLOWED_HOSTS = os.getenv(
@@ -116,7 +111,6 @@ WSGI_APPLICATION = 'app.wsgi.application'
 
 
 # Database
-# https://docs.djangoproject.com/en/5.2/ref/settings/#databases
 
 DATABASES = {
     'default': {
@@ -132,7 +126,6 @@ DATABASES = {
 
 
 # Password validation
-# https://docs.djangoproject.com/en/5.2/ref/settings/#auth-password-validators
 
 AUTH_PASSWORD_VALIDATORS = [
     {
@@ -156,7 +149,6 @@ if 'test' in sys.argv:
 
 
 # Internationalization
-# https://docs.djangoproject.com/en/5.2/topics/i18n/
 
 LANGUAGE_CODE = 'en-us'
 
@@ -168,7 +160,6 @@ USE_TZ = True
 
 
 # Static files (CSS, JavaScript, Images)
-# https://docs.djangoproject.com/en/5.2/howto/static-files/
 
 # With the prefix written: WhiteNoise reads STATIC_URL before Django sets the prefix
 STATIC_URL = f"{(FORCE_SCRIPT_NAME or '').rstrip('/')}/static/"
@@ -200,8 +191,6 @@ LOGIN_URL = 'accounts:login'
 LOGIN_REDIRECT_URL = 'home'
 LOGOUT_REDIRECT_URL = 'home'
 
-# Default primary key field type
-# https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
@@ -230,9 +219,7 @@ COCOS_USER_QUOTA_GB = float(os.getenv('COCOS_USER_QUOTA_GB') or 0)
 # Version of Cocos, recorded in the software of every task. Raise it with each release.
 COCOS_VERSION = '0.3.0-dev'
 
-# Email Configuration
-# Development: console backend (prints to terminal)
-# Production: SendGrid backend (requires the django-sendgrid-v5 package and SENDGRID_API_KEY env var)
+# Email
 if DEBUG:
     EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
 else:
@@ -246,8 +233,6 @@ EMAIL_TIMEOUT = 10
 # Whether Cocos offers and sends email notifications; off by default in production
 EMAIL_ENABLED = os.getenv('EMAIL_ENABLED', '1' if DEBUG else '0') == '1'
 
-# SendGrid Configuration (for production)
-# Set EMAIL_BACKEND=sendgrid_backend.SendgridBackend and SENDGRID_API_KEY in environment
 # A missing key is reported by `manage.py check --deploy` (see core.checks).
 SENDGRID_API_KEY = os.getenv('SENDGRID_API_KEY')
 

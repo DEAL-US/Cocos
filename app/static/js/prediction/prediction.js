@@ -256,7 +256,6 @@ document.addEventListener('DOMContentLoaded', function () {
     }
   }
 
-  // Event listeners
 
   if (computeBtn) {
     computeBtn.addEventListener('click', event => {

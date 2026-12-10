@@ -12,17 +12,14 @@ class ConversionConfig(AppConfig):
 
         load_parser_packages()
 
-        # In DEBUG purge Celery queues and related Redis keys to keep
-        # development runs clean (originally in converter.apps)
+        # Development runs start with empty Celery queues
         if settings.DEBUG:
             try:
                 import redis
                 from celery import current_app
 
-                # Purge Celery queues in development
                 current_app.control.purge()
 
-                # Connect to Redis and clear celery keys
                 r = redis.from_url(settings.CELERY_BROKER_URL)
                 for key in r.scan_iter("celery*"):
                     r.delete(key)

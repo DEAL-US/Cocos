@@ -12,10 +12,7 @@ class PredictionConfig(AppConfig):
     def ready(self):
         from . import steps  # noqa: F401 (steps registers the step provider)
 
-        # Import all modules under ai_models (recursively) so that model adapter
-        # decorators run. We prefer `app.ai_models` (package under the Django
-        # project) and fall back to a top-level `ai_models` package for
-        # compatibility.
+        # Importing the modules under ai_models registers their adapters
         try:
             import importlib
             from pathlib import Path

@@ -12,7 +12,6 @@ from enum import StrEnum
 
 from django.conf import settings
 
-# Module import: core.models imports this module at load time.
 from core import models as core_models
 
 

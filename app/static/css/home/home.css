@@ -185,7 +185,6 @@
 	font-size: 1.25rem !important;
 }
 
-/* Slightly more bottom padding so timeline cards don't feel cramped */
 .timeline .timeline-box {
 	padding-bottom: 1.25rem;
 }

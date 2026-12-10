@@ -14,7 +14,6 @@ import logging
 
 from django.db import transaction
 
-# Module import: core.tasks imports this module to advance plans when a task completes.
 from core import tasks as core_tasks
 from core.models import Failure, ProcessGroup, Task, TaskStatus
 from core.steps import UnknownStepError, cocos_software, get_step, list_steps

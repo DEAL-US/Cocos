@@ -9,7 +9,6 @@ from django.core.validators import RegexValidator
 from core.steps import UnknownStepError, get_step
 from core.utils import sha256_of, upload_file
 
-# TASKS
 class TaskStatus(models.TextChoices):
     PENDING = 'pending', 'Pending'
     RUNNING = 'running', 'Running'
@@ -158,7 +157,6 @@ class TaskOutput(TaskFileLink):
         db_table = 'model_taskoutput'
         constraints = [models.UniqueConstraint(fields=['task', 'role'], name='unique_task_output_role')]
 
-# GENES
 class AnnotatedGene(models.Model):
     """A gene that the annotation of a file found: the identifiers and position of one of its features.
 
@@ -186,7 +184,6 @@ class AnnotatedGene(models.Model):
     class Meta:
         db_table = 'model_annotatedgene'
 
-# FILE AND PROCESS GROUP MODELS
 def get_file_upload_path(instance, filename):
     user_id = instance.user_id or 'unknown'
     file_type = instance.file_type or 'unknown'

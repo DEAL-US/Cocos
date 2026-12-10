@@ -44,7 +44,6 @@ class PredictionTask(Task):
     run = models.ForeignKey(PredictionRun, on_delete=models.CASCADE, related_name='tasks')
     results = models.JSONField(default=dict, blank=True)
 
-    # Ensure model validation runs on save
     def save(self, *args, **kwargs):
         self.full_clean()
         super().save(*args, **kwargs)

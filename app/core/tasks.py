@@ -7,7 +7,6 @@ from celery.exceptions import MaxRetriesExceededError, WorkerLostError
 from celery.signals import task_failure, worker_ready
 from django.utils import timezone
 
-# Module import: core.orchestration imports this module to launch tasks.
 from core import orchestration
 from core.models import Failure, Task, TaskStatus
 from core.steps import Busy, StepError, cocos_software, get_step

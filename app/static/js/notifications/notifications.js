@@ -27,7 +27,6 @@
     url.searchParams.set('status', status);
     url.searchParams.set('page', page);
 
-    // Partial - for AJAX requests
     if (partial) {
       url.searchParams.set('partial', '1');
     }

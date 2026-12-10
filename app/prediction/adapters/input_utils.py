@@ -13,7 +13,6 @@ def presence_from_list(model_features, file):
         A list of 0/1 values indicating absence/presence of each feature in `model_features`.
     """
 
-    # If file is None or doesn't have genes, return all zeros
     genes = getattr(file, 'annotated_genes', None)
     if genes is None:
         return [0] * len(list(model_features))
@@ -24,7 +23,6 @@ def presence_from_list(model_features, file):
         for identifier in identifiers
     }
 
-    # Normalize
     model_features_norm = [str(f).strip().lower() for f in model_features]
 
     presence_vector = [1 if feat in present_features else 0 for feat in model_features_norm]

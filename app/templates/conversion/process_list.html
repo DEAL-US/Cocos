@@ -60,7 +60,6 @@
               {% endif %}
               <dt class="text-base-content/70">Files</dt>
               <dd class="flex flex-wrap items-center gap-1">
-                {# Named as in the Files of the page of the process. #}
                 {% if row.has_fastq %}<span class="badge badge-sm badge-soft badge-neutral">Assembly input (FASTQ)</span>{% endif %}
                 {% if row.has_fasta %}<span class="badge badge-sm badge-soft badge-neutral">Assembly results (FASTA)</span>{% endif %}
                 {% if row.has_json %}<span class="badge badge-sm badge-soft badge-neutral">Annotation data (JSON)</span>{% endif %}

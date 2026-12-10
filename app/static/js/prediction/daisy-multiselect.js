@@ -162,7 +162,6 @@ class MultiSelect extends HTMLElement {
       list.appendChild(div);
     });
 
-    // Update select-all label
     const allSel = this._filtered.length > 0 && this._filtered.every(o => this._selected.has(o.value));
     selAll.textContent = allSel ? 'Deselect all' : 'Select all';
   }
@@ -224,7 +223,6 @@ class MultiSelect extends HTMLElement {
       this._emit();
     });
 
-    // Close on outside click
     document.addEventListener('click', e => {
       if (!this._els.wrapper.contains(e.target)) this._closeDropdown();
     });
