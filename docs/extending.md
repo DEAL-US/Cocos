@@ -25,6 +25,7 @@ If you forget step 2, the plug-in does not appear: without the hierarchy of its 
 | A prediction model that runs in Cocos      | `app/ai_models/<model_name>/`                                 | `predict_<model_name>`  |
 | A prediction model that runs in a service  | `app/ai_models/<model_name>/descriptor.ttl`, and its tool in the model service | `predict_<model_name>`  |
 | An annotation parser                       | `app/parsers/<parser_name>/`                                  | `extract_<parser_name>` |
+| A processing step                          | A Python class (see [Add Processing Steps](#add-processing-steps)) | its `key`        |
 
 ## Add New Prediction Models
 
@@ -139,6 +140,50 @@ class MyFormatParser(BaseParser):
 ```
 
 Each `AnnotatedGene` belongs to its file and has the `identifiers` of the gene (a list: names, products and cross-references such as `UniRef:UniRef50_P62593`), which adapters read through `file.annotated_genes` (e.g. with `presence_from_list`). See `app/parsers/bakta_json/` for a complete example.
+
+## Add Processing Steps
+
+Assembly, annotation and gene extraction are steps: Python classes that declare what they consume and produce. Unlike models and parsers, they have no descriptor: Cocos describes them in the registry from their code, with the EDAM terms in `app/semantics/registry/mappings.py`. Once a step is registered, discovery uses it whenever it is the shortest way to prepare the input of a model, so no page or plan has to name it.
+
+A step that runs inside Cocos subclasses `LocalStep`:
+
+```python
+from conversion.models import ConversionTask
+from core.models import File
+from core.steps import DataKind, LocalStep, Port, StepError, register_step
+
+
+@register_step
+class CountKmers(LocalStep):
+    key = 'count_kmers'
+    label = 'K-mer counting'
+    description = 'Counts the k-mers of the reads of a sample.'
+    category = 'kmer_counting'
+    task_model = ConversionTask
+    consumes = (Port('reads', DataKind.READS, File.FileType.FASTQ),)
+    produces = (Port('kmers', DataKind.KMER_COUNTS, File.FileType.TSV),)
+    default_parameters = {'k': 31}
+
+    def process(self, task):
+        reads = task.input_file('reads')
+        k = task.parameters['k']
+        ...  # raise StepError('...') if the input cannot be used: the user sees its message
+        task.save_output('kmers', content, File.FileType.TSV, 'kmers.tsv')
+```
+
+Put it in a module the app imports when it starts, as `app/conversion/apps.py` imports `conversion/steps.py`. Cocos checks when it registers the step that it has a `key`, a `label` and a `category`, and that each port has a `DataKind` and a `File.FileType`.
+
+A step that runs as a job in another service subclasses `ExternalStep` instead: `process` submits the job and returns `Started(job_id)`, or `Busy()` if the service cannot take it yet, and Cocos follows the job with `job_status` and stores its results with `collect`. Steps that run in the bio service subclass `BioServiceStep` (`app/bioservice/steps.py`), which already follows its jobs; the assembly and annotation steps in `app/conversion/steps.py` are complete examples.
+
+If the step uses something Cocos does not know yet, such as `DataKind.KMER_COUNTS` in the example, add it with its ontology term:
+
+| New                 | Add it to                                      | And its term to (in `mappings.py`) |
+| ------------------- | ---------------------------------------------- | ---------------------------------- |
+| Kind of data        | `DataKind` in `app/core/steps.py`              | `DATA`, an EDAM data term          |
+| File format         | `File.FileType` in `app/core/models.py`, with a migration | `FORMATS`, an EDAM format term |
+| Category            | the `category` of the step                     | `OPERATIONS`, an EDAM operation    |
+
+The categories `extraction` and `prediction` belong to parsers and models, which their descriptors describe. Then run `python manage.py fetch_terms` and `python manage.py check`, as for a plug-in.
 
 ## Add Trust Rules
 
