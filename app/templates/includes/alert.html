@@ -1,0 +1,15 @@
+<div class="alert alert-soft alert-vertical sm:alert-horizontal items-center gap-3 border border-base-300 shadow-sm {% if 'error' in level %}alert-error{% elif 'success' in level %}alert-success{% elif 'warning' in level %}alert-warning{% else %}alert-info{% endif %} mb-3" role="alert">
+    {% if 'error' in level %}
+    <i class="bi bi-exclamation-circle-fill text-xl sm:text-2xl text-error shrink-0 self-center" aria-hidden="true"></i>
+    {% elif 'success' in level %}
+    <i class="bi bi-check-circle-fill text-xl sm:text-2xl text-success shrink-0 self-center" aria-hidden="true"></i>
+    {% elif 'warning' in level %}
+    <i class="bi bi-exclamation-triangle-fill text-xl sm:text-2xl text-warning shrink-0 self-center" aria-hidden="true"></i>
+    {% else %}
+    <i class="bi bi-info-circle-fill text-xl sm:text-2xl text-info shrink-0 self-center" aria-hidden="true"></i>
+    {% endif %}
+    <span class="flex-1 text-sm sm:text-base leading-snug text-base-content">{{ text }}</span>
+    <button type="button" class="btn btn-ghost btn-sm btn-circle shrink-0 self-center text-base-content" data-close-alert="true" aria-label="Close alert">
+    <i class="bi bi-x-lg text-xl font-bold" aria-hidden="true"></i>
+    </button>
+</div>

@@ -25,8 +25,7 @@ document.addEventListener('DOMContentLoaded', function () {
       panel.bar.classList.add('hidden');
       panel.text.textContent = '';
       panel.hint.classList.add('hidden');
-      panel.error.textContent = error;
-      panel.error.classList.remove('hidden');
+      showError(error);
     }
 
     request.upload.addEventListener('progress', function (event) {
@@ -70,7 +69,7 @@ document.addEventListener('DOMContentLoaded', function () {
     });
 
     button.disabled = true;
-    panel.error.classList.add('hidden');
+    document.querySelectorAll('[data-upload-error]').forEach(function (alert) { alert.remove(); });
     panel.bar.value = 0;
     panel.bar.classList.remove('hidden');
     panel.hint.classList.remove('hidden');
@@ -82,7 +81,17 @@ document.addEventListener('DOMContentLoaded', function () {
     request.send(new FormData(form));
   }
 
-  // The progress bar, its text, the hint and the error of `form`, created below its button the first time
+  function showError(text) {
+    const alert = document.getElementById('error-alert').content.firstElementChild.cloneNode(true);
+    alert.dataset.uploadError = '';
+    alert.querySelector('span').textContent = text;
+    const messages = document.getElementById('messages');
+    messages.prepend(alert);
+    messages.classList.remove('hidden');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  // The progress bar, its text and the hint of `form`, created below its button the first time
   function progressPanel(form) {
     let panel = form.querySelector('[data-upload-progress]');
     if (!panel) {
@@ -94,12 +103,11 @@ document.addEventListener('DOMContentLoaded', function () {
         + '<div class="alert alert-warning alert-soft border border-warning/30 items-center gap-3 hidden">'
         + '<i class="bi bi-exclamation-triangle-fill text-lg"></i>'
         + '<span><strong>Keep this tab open until the upload finishes.</strong> Leaving the page will cancel the upload. '
-        + 'You can use Cocos in another tab meanwhile.</span></div>'
-        + '<div role="alert" class="alert alert-error alert-soft hidden"></div>';
+        + 'You can use Cocos in another tab meanwhile.</span></div>';
       form.appendChild(panel);
     }
-    const [bar, text, hint, error] = panel.children;
-    return { bar, text, hint, error };
+    const [bar, text, hint] = panel.children;
+    return { bar, text, hint };
   }
 
   function size(bytes) {
