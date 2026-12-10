@@ -1,10 +1,14 @@
 """Process plans run end to end, with Celery running eagerly and the fake bio service."""
 import json
+from unittest.mock import patch
 
 from django.core.files.base import ContentFile
 from django.test import TestCase
 
 from core.models import File, AnnotatedGene, ProcessGroup, Task, TaskStatus
+from core.steps import UnknownStepError
+from core.tasks import NEXT_STEPS_FAILED, NOT_QUEUED_REASON, failure_message, run_step
+from core import orchestration
 from core.orchestration import PlanError, advance_plan, create_process, extend_plan, latest_tasks, retry_node
 from core.testing import BAKTA_JSON, FakeBioService, FlowTestMixin
 from notifications.models import TaskNotification
@@ -100,6 +104,36 @@ class PlanExecutionTests(OrchestrationTestCase):
             process = create_process(self.user, 'reads', nodes, {'n1': {'reads': self.reads()}})
 
         self.assertEqual(self.statuses(process), {'n1': TaskStatus.FAILED})
+
+    def test_a_task_that_cannot_be_queued_fails_so_it_can_be_retried(self):
+        with patch.object(run_step, 'delay', side_effect=ConnectionError('broker down')):
+            process = create_process(self.user, 'sample.json', [{'id': 'n1', 'step': 'extract_bakta_json'}],
+                                     {'n1': {'annotation': self.bakta_json()}})
+
+        task = latest_tasks(process)['n1']
+        self.assertEqual(task.status, TaskStatus.FAILED)
+        self.assertTrue(TaskNotification.objects.filter(
+            task=task, message=failure_message(task, reason=NOT_QUEUED_REASON)).exists())
+
+    def test_nodes_that_cannot_be_started_after_a_task_are_cancelled_and_the_user_told(self):
+        create_task = orchestration._create_task
+
+        def failing_annotation(process, node, *args):
+            if node['id'] == 'n2':
+                raise UnknownStepError(node['step'])
+            return create_task(process, node, *args)
+
+        nodes = [{'id': 'n1', 'step': 'assembly_ont'}, {'id': 'n2', 'step': 'bakta_annotation', 'after': ['n1']},
+                 {'id': 'n3', 'step': 'extract_bakta_json', 'after': ['n2']}]
+        with FakeBioService(), patch('core.orchestration._create_task', failing_annotation):
+            process = create_process(self.user, 'reads', nodes, {'n1': {'reads': self.reads()}})
+
+        process.refresh_from_db()
+        self.assertEqual(self.statuses(process), {'n1': TaskStatus.COMPLETED})
+        self.assertEqual([node.get('cancelled', False) for node in process.plan], [False, True, True])
+        assembly = latest_tasks(process)['n1']
+        self.assertTrue(TaskNotification.objects.filter(task=assembly, message=NEXT_STEPS_FAILED.format(
+            step=assembly.get_step().label, sample=process.name)).exists())
 
     def test_advancing_again_creates_no_duplicate_tasks(self):
         process = create_process(self.user, 'sample.json', [{'id': 'n1', 'step': 'extract_bakta_json'}],

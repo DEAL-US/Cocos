@@ -31,6 +31,9 @@ def _get_task(task_id):
     return task.concrete if task else None
 
 
+NOT_QUEUED_REASON = "Cocos could not start it"
+NEXT_STEPS_FAILED = ("Cocos could not start what comes after the {step} for the sample {sample}. "
+                     "Request it again from the sample page.")
 EXTRACTION_WARNING = ("The annotation of the sample {sample} is complete, but Cocos could not read its genes, "
                       "so no model can use it yet. Download its Bakta JSON from the sample page and "
                       "upload it again in Annotate, Import Bakta JSON.")
@@ -114,8 +117,16 @@ def complete_task(task):
     task.save(update_fields=['status', 'finished_at', 'software', 'updated_at'])
     _notify_if_batch_done(task)
     task.get_step().on_task_finished(task)
-    if task.plan_node:
+    if not task.plan_node:
+        return
+    try:
         orchestration.advance_plan(task.process)
+    except Exception:
+        logger.exception("Could not start the nodes after task %s (%s)", task.id, task.step)
+        cancelled = _cancel_blocked_nodes(task, all_nodes=True)
+        if not any('run' in node for node in cancelled):  # a prediction run tells the user itself
+            notify_user_conversion_failed(task.process.user, task, NEXT_STEPS_FAILED.format(
+                step=task.get_step().label, sample=task.process.name))
 
 
 def failure_message(task, permanent=False, reason=None):
@@ -149,17 +160,19 @@ def fail_task(task, error, permanent=False, reason=None):
         _cancel_blocked_nodes(task)
 
 
-def _cancel_blocked_nodes(failed_task):
-    """Cancel the nodes that can no longer run because `failed_task` failed (e.g. predictions after a
-    failed preparation step). Other blocked nodes stay, so retrying the failed node continues the plan."""
-    process = failed_task.process
-    nodes = [node for node in orchestration.blocked_nodes(process, failed_task.plan_node)
-             if get_step(node['step']).cancel_when_blocked]
+def _cancel_blocked_nodes(task, all_nodes=False):
+    """Cancel the nodes that can no longer run because `task` failed (e.g. predictions after a
+    failed preparation step), and return them. Other blocked nodes stay, so retrying the failed node
+    continues the plan; with `all_nodes`, every node waiting for `task` is cancelled."""
+    process = task.process
+    nodes = [node for node in orchestration.blocked_nodes(process, task.plan_node)
+             if all_nodes or get_step(node['step']).cancel_when_blocked]
     if not nodes:
-        return
+        return []
     orchestration.cancel_nodes(process, {node['id'] for node in nodes})
     for node in nodes:
-        get_step(node['step']).on_node_cancelled(process, node, failed_task)
+        get_step(node['step']).on_node_cancelled(process, node, task)
+    return nodes
 
 
 @shared_task(bind=True, autoretry_for=(Exception,), retry_backoff=1, max_retries=MAX_TRIES)

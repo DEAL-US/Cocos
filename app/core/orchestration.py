@@ -10,12 +10,16 @@ A node can be cancelled ('cancelled': True) when a node it depends on fails: it 
 A node's inputs are either files uploaded by the user (only for nodes without dependencies) or
 outputs of its dependencies with the same kind of data and format.
 """
+import logging
+
 from django.db import transaction
 
 # Module import: core.tasks imports this module to advance plans when a task completes.
 from core import tasks as core_tasks
 from core.models import Failure, ProcessGroup, Task, TaskStatus
 from core.steps import UnknownStepError, cocos_software, get_step, list_steps
+
+logger = logging.getLogger(__name__)
 
 
 class PlanError(ValueError):
@@ -176,7 +180,11 @@ def same_tools(task, step):
 def _launch(tasks):
     # Called outside the transaction so workers see the new tasks.
     for task in tasks:
-        core_tasks.run_step.delay(task.id)
+        try:
+            core_tasks.run_step.delay(task.id)
+        except Exception:
+            logger.exception("Could not queue task %s", task.id)
+            core_tasks.fail_task(task, "Could not queue the task", reason=core_tasks.NOT_QUEUED_REASON)
 
 
 def _new_nodes(existing, nodes, inputs):
