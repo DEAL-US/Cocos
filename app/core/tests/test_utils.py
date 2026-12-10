@@ -1,4 +1,3 @@
-import os
 import shutil
 import tempfile
 import zipfile
@@ -52,10 +51,6 @@ class UtilsTests(TestCase):
             upload_file(SimpleUploadedFile("r1.fastq.gz", b"R1"), self.user, File.FileType.FASTQ),
             upload_file(SimpleUploadedFile("r2.fastq.gz", b"R2"), self.user, File.FileType.FASTQ),
         ]
-        zip_path = create_file_zip(uploads)
-        try:
-            with zipfile.ZipFile(zip_path) as archive:
-                self.assertEqual(sorted(archive.namelist()), ["r1.fastq.gz", "r2.fastq.gz"])
-                self.assertEqual(archive.read("r1.fastq.gz"), b"R1")
-        finally:
-            os.unlink(zip_path)
+        with create_file_zip(uploads) as zip_file, zipfile.ZipFile(zip_file) as archive:
+            self.assertEqual(sorted(archive.namelist()), ["r1.fastq.gz", "r2.fastq.gz"])
+            self.assertEqual(archive.read("r1.fastq.gz"), b"R1")

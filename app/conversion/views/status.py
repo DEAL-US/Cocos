@@ -132,10 +132,9 @@ def download_fastq_view(request, task_id):
         return redirect('conversion:process_status', process_id=task.process.id)
 
     try:
-        zip_path = create_file_zip(uploads)
-
+        # FileResponse closes the zip once it is sent, which deletes it
         return FileResponse(
-            open(zip_path, 'rb'),
+            create_file_zip(uploads),
             as_attachment=True,
             filename=f'{task.process.name}_fastq.zip',
             content_type='application/zip',

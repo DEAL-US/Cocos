@@ -32,22 +32,19 @@ def upload_file(file, user, file_type):
     return file_obj
 
 def create_file_zip(uploads):
-    temp_file = tempfile.NamedTemporaryFile(suffix='.zip', delete=False)
-    temp_file.close()
-
+    """A zip of `uploads`, open at its start, that is deleted when it is closed. The files are
+    stored as they are: reads usually come compressed already."""
+    temp_file = tempfile.TemporaryFile(suffix='.zip')
     try:
-        with zipfile.ZipFile(temp_file.name, 'w', compression=zipfile.ZIP_DEFLATED) as zip_file:
-
+        with zipfile.ZipFile(temp_file, 'w', compression=zipfile.ZIP_STORED) as zip_file:
             for upload in uploads:
                 filename = os.path.basename(upload.file.name)
-
                 with upload.file.open('rb') as source:
-                    with zip_file.open(filename, 'w') as destination:
+                    with zip_file.open(filename, 'w', force_zip64=True) as destination:
                         while chunk := source.read(1024 * 1024):
                             destination.write(chunk)
-
-        return temp_file.name
-
     except Exception:
-        os.unlink(temp_file.name)
+        temp_file.close()
         raise
+    temp_file.seek(0)
+    return temp_file
