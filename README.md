@@ -3,7 +3,7 @@
 [![Tests](https://github.com/DEAL-US/Cocos/actions/workflows/testing.yml/badge.svg)](https://github.com/DEAL-US/Cocos/actions/workflows/testing.yml)
 [![Docker image](https://github.com/DEAL-US/Cocos/actions/workflows/docker.yml/badge.svg)](https://github.com/DEAL-US/Cocos/actions/workflows/docker.yml)
 [![Documentation](https://img.shields.io/badge/docs-deal--us.github.io%2FCocos-blue)](https://deal-us.github.io/Cocos/)
-[![License: GPL v3](https://img.shields.io/badge/license-GPLv3-blue)](LICENSE)
+[![License: AGPL v3](https://img.shields.io/badge/license-AGPLv3-blue)](LICENSE)
 [![bio.tools](https://img.shields.io/badge/bio.tools-cocos-blue)](https://bio.tools/cocos)
 [![AMRF DOI](https://img.shields.io/badge/AMRF%20DOI-10.5281%2Fzenodo.24083395-blue)](https://doi.org/10.5281/zenodo.24083395)
 
@@ -64,4 +64,4 @@ Cocos is developed by María Quirós in collaboration with the [DEAL research gr
 
 ## License
 
-The Cocos source code is free software under the [GNU General Public License v3](LICENSE). The AMRF vocabulary and its SHACL shapes (`app/semantics/vocab/`) are published under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The registry served by an instance (`/registry/`, `/sparql`), which copies labels of EDAM, is published under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+The Cocos source code is free software under the [GNU Affero General Public License v3](LICENSE). The AMRF vocabulary and its SHACL shapes (`app/semantics/vocab/`) are published under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The registry served by an instance (`/registry/`, `/sparql`), which copies labels of EDAM, is published under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
