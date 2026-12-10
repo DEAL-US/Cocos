@@ -2,7 +2,7 @@
 
 The registry is public: a read-only SPARQL endpoint over it, and a page for each step, model,
 AMRF term and the shapes, so that their IRIs (https://w3id.org/cocos/..., https://w3id.org/amrf/...)
-resolve once w3id redirects them here. Browsers get HTML; RDF clients get Turtle, JSON-LD, RDF/XML or N-Triples.
+resolve through w3id, which redirects them here. Browsers get HTML; RDF clients get Turtle, JSON-LD, RDF/XML or N-Triples.
 """
 import os
 import re
@@ -471,7 +471,7 @@ def _value(graph, value):
 
 
 def local_url(iri):
-    """The page of this server for a registry IRI (what w3id will redirect to), under the path the
+    """The page of this server for a registry IRI (what w3id redirects to), under the path the
     server is deployed at, or the IRI itself. Version IRIs of the vocabulary (e.g. amrf:0.1.0) stay
     as they are: w3id sends the current version to this server and older ones to their archive."""
     iri = str(iri)

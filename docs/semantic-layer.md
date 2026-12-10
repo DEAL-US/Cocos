@@ -36,7 +36,7 @@ The prediction page is built on it. It offers every sample of the user (those st
 
 ## Public Registry and SPARQL Endpoint
 
-The registry (steps, models, the AMRF vocabulary and shapes) is public; the data of the users never is. Every IRI of the registry has a page on the server, which `https://w3id.org/cocos/...` and `https://w3id.org/amrf/...` will redirect to. Browsers get HTML; RDF clients get Turtle, JSON-LD, RDF/XML or N-Triples, the one they prefer in their `Accept` header (with its `q` values), or the one named by `?format=ttl`, `jsonld`, `rdf` or `nt`. RDF/XML is what OWL tools such as Protégé ask for, so the IRI of the vocabulary can be opened in them. Responses say `Vary: Accept`, so caches keep each format apart:
+The registry (steps, models, the AMRF vocabulary and shapes) is public; the data of the users never is. Every IRI of the registry has a page on the server, which `https://w3id.org/cocos/...` and `https://w3id.org/amrf/...` redirect to. Browsers get HTML; RDF clients get Turtle, JSON-LD, RDF/XML or N-Triples, the one they prefer in their `Accept` header (with its `q` values), or the one named by `?format=ttl`, `jsonld`, `rdf` or `nt`. RDF/XML is what OWL tools such as Protégé ask for, so the IRI of the vocabulary can be opened in them. Responses say `Vary: Accept`, so caches keep each format apart:
 
 | Path                           | What                                                                      |
 | ------------------------------ | ------------------------------------------------------------------------- |
