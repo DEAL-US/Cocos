@@ -1,5 +1,9 @@
+import logging
 import os
+
 import requests
+
+logger = logging.getLogger(__name__)
 
 BASE = os.getenv("ANNOTATION_BASE", "http://localhost:8000")
 
@@ -47,7 +51,7 @@ def sequence_illumina(fastq_content, fastq_2_content, annotate=False):
         timeout=60,
     )
     if resp.status_code == 503:
-        print("Received 503 Server Busy response")
+        logger.info("The bio service is busy")
         return resp.json()
     resp.raise_for_status()
     return resp.json()
@@ -64,13 +68,13 @@ def sequence_ont(fastq_content, annotate=False, assembler=None):
             timeout=300,
         )
     except requests.exceptions.ReadTimeout:
-        print("ReadTimeout when contacting bio-assembly-api for ONT assembly")
+        logger.warning("The bio service did not answer in time to an ONT assembly; trying again later")
         return {"status": "busy"}
     except requests.exceptions.RequestException as e:
-        print("Request error when contacting bio-assembly-api for ONT assembly:", str(e))
+        logger.warning("Could not send an ONT assembly to the bio service: %s", e)
         raise
     if resp.status_code == 503:
-        print("Received 503 Server Busy response")
+        logger.info("The bio service is busy")
         return resp.json()
     resp.raise_for_status()
     return resp.json()
@@ -82,7 +86,7 @@ def annotate_from_fasta(fasta_content, threads=4):
         timeout=30,
     )
     if resp.status_code == 503:
-        print("Received 503 Server Busy response")
+        logger.info("The bio service is busy")
         return resp.json()
     resp.raise_for_status()
     return resp.json()
