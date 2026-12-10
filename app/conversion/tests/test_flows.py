@@ -681,9 +681,11 @@ class ProcessPagesTests(ProcessContractMixin, TestCase):
         self.assembly_process.refresh_from_db()
         self.assertEqual(self.assembly_process.name, 'New name')
 
-        self.client.post(url, data={'process_name': '  '})
-        self.assembly_process.refresh_from_db()
-        self.assertEqual(self.assembly_process.name, 'New name')
+        for refused in ('  ', 'x' * 256):
+            response = self.client.post(url, data={'process_name': refused})
+            self.assertEqual(response.status_code, 302)
+            self.assembly_process.refresh_from_db()
+            self.assertEqual(self.assembly_process.name, 'New name')
 
 
 class PermissionsTests(ProcessContractMixin, TestCase):

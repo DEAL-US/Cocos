@@ -202,7 +202,10 @@ def sparql_view(request):
         query = request.GET.get('query', '')
     elif request.method == 'POST':
         is_raw = request.content_type == 'application/sparql-query'
-        query = request.body.decode('utf-8') if is_raw else request.POST.get('query', '')
+        try:
+            query = request.body.decode('utf-8') if is_raw else request.POST.get('query', '')
+        except UnicodeDecodeError:
+            return _error('The query is not valid UTF-8.')
     else:
         return _cors(HttpResponse(status=405))
 

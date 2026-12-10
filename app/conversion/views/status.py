@@ -172,6 +172,10 @@ def rename_process_view(request, process_id):
     if not new_name:
         messages.error(request, 'Sample name cannot be empty.')
         return redirect('conversion:process_status', process_id=process.id)
+    max_length = ProcessGroup._meta.get_field('name').max_length
+    if len(new_name) > max_length:
+        messages.error(request, f'Sample name cannot be longer than {max_length} characters.')
+        return redirect('conversion:process_status', process_id=process.id)
 
     rename_process(process, new_name)
     messages.success(request, 'Sample name updated.')

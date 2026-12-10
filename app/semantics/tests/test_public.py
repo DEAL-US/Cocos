@@ -261,6 +261,8 @@ class SparqlEndpointTests(ConversionFlowMixin, TestCase):
         for label, query in cases.items():
             with self.subTest(label):
                 self.assertEqual(self.query(query).status_code, 400)
+        not_utf8 = self.query(b'SELECT * WHERE { ?s ?p "\xff" }', method='post', content_type='application/sparql-query')
+        self.assertEqual(not_utf8.status_code, 400)
 
     @patch('semantics.views.MAX_RESULT_ROWS', 1)
     def test_queries_with_too_many_rows_are_refused(self):
