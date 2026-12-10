@@ -121,7 +121,7 @@ class NotificationServiceTests(TestCase):
         self.assertFalse(TaskNotification.objects.exists())
         email_mock.assert_not_called()
 
-    @override_settings(DEFAULT_FROM_EMAIL='noreply@example.com')
+    @override_settings(EMAIL_ENABLED=True, DEFAULT_FROM_EMAIL='noreply@example.com')
     @patch('notifications.services.send_mail')
     def test_send_email_notification_success_and_error_paths(self, send_mail_mock):
         cases = [
@@ -145,7 +145,13 @@ class NotificationServiceTests(TestCase):
                 self.assertEqual(kwargs['recipient_list'], [self.user.email])
                 self.assertFalse(kwargs['fail_silently'])
 
-    @override_settings(DEFAULT_FROM_EMAIL='')
+    @override_settings(EMAIL_ENABLED=False, DEFAULT_FROM_EMAIL='noreply@example.com')
+    @patch('notifications.services.send_mail')
+    def test_no_email_sent_when_email_is_off(self, send_mail_mock):
+        self.assertFalse(_send_email_notification(self.user, 'hello'))
+        send_mail_mock.assert_not_called()
+
+    @override_settings(EMAIL_ENABLED=True, DEFAULT_FROM_EMAIL='')
     @patch('notifications.services.send_mail')
     def test_no_email_sent_when_no_email_or_no_user(self, send_mail_mock):
         cases = [

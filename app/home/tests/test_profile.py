@@ -1,5 +1,5 @@
 from django.contrib.auth import get_user_model
-from django.test import TestCase
+from django.test import TestCase, override_settings
 from django.urls import reverse
 
 from notifications.models import UserNotificationSettings
@@ -7,6 +7,7 @@ from notifications.models import UserNotificationSettings
 User = get_user_model()
 
 
+@override_settings(EMAIL_ENABLED=True)
 class ProfileSettingsTests(TestCase):
     def setUp(self):
         self.user = User.objects.create_user(username='user', password='Old-pass-123', email='old@example.com')
@@ -66,3 +67,28 @@ class ProfileSettingsTests(TestCase):
         self.post(current_password='Old-pass-123', new_password1='New-pass-456', new_password2='New-pass-456')
         self.user.refresh_from_db()
         self.assertTrue(self.user.check_password('New-pass-456'))
+
+
+@override_settings(EMAIL_ENABLED=False)
+class ProfileWithoutEmailTests(TestCase):
+    def setUp(self):
+        self.user = User.objects.create_user(username='user', password='Old-pass-123', email='old@example.com')
+        self.client.login(username='user', password='Old-pass-123')
+        self.url = reverse('accounts:profile')
+
+    def test_the_profile_does_not_offer_email_notifications(self):
+        response = self.client.get(self.url)
+        self.assertNotContains(response, 'Email notifications')
+        self.assertNotContains(response, 'id="id_email"')
+        self.assertContains(response, 'Change password')
+
+    def test_the_password_still_changes_and_the_email_stays(self):
+        response = self.client.post(self.url, data={
+            'email': 'other@example.com', 'email_notifications_enabled': 'on',
+            'current_password': 'Old-pass-123', 'new_password1': 'New-pass-456', 'new_password2': 'New-pass-456',
+        })
+        self.assertRedirects(response, self.url, fetch_redirect_response=False)
+        self.user.refresh_from_db()
+        self.assertTrue(self.user.check_password('New-pass-456'))
+        self.assertEqual(self.user.email, 'old@example.com')
+        self.assertFalse(UserNotificationSettings.objects.filter(user=self.user, email_notifications_enabled=True).exists())

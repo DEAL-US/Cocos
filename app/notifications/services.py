@@ -33,7 +33,7 @@ def email_body(message, task):
 
 
 def _send_email_notification(user, message, subject=EMAIL_SUBJECT):
-    if not user or not user.email:
+    if not settings.EMAIL_ENABLED or not user or not user.email:
         return False
 
     settings_obj = UserNotificationSettings.objects.filter(user=user).only('email_notifications_enabled').first()

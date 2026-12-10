@@ -1,4 +1,5 @@
 from django import forms
+from django.conf import settings
 from django.contrib.auth.forms import UserCreationForm
 from django.contrib.auth.models import User
 from django.contrib.auth.password_validation import validate_password
@@ -70,6 +71,10 @@ class ProfileSettingsForm(forms.Form):
             raise ValueError('ProfileSettingsForm requires a user instance.')
         self.user = user
         super().__init__(*args, **kwargs)
+        if not settings.EMAIL_ENABLED:
+            del self.fields['email']
+            del self.fields['email_notifications_enabled']
+            return
 
         settings_obj, _ = UserNotificationSettings.objects.get_or_create(user=user)
         if not self.is_bound:
@@ -88,7 +93,7 @@ class ProfileSettingsForm(forms.Form):
         new_password1 = cleaned_data.get('new_password1')
         new_password2 = cleaned_data.get('new_password2')
 
-        new_email = cleaned_data.get('email') or ''
+        new_email = cleaned_data.get('email', self.user.email) or ''
         changing_email = new_email.strip().lower() != (self.user.email or '').strip().lower()
         changing_password = any([new_password1, new_password2])
 
@@ -115,13 +120,15 @@ class ProfileSettingsForm(forms.Form):
         return cleaned_data
 
     def save(self):
-        settings_obj, _ = UserNotificationSettings.objects.get_or_create(user=self.user)
-        self.user.email = self.cleaned_data['email']
-
         new_password = self.cleaned_data.get('new_password1')
         if new_password:
             self.user.set_password(new_password)
+        if 'email' not in self.fields:
+            self.user.save()
+            return None
 
+        settings_obj, _ = UserNotificationSettings.objects.get_or_create(user=self.user)
+        self.user.email = self.cleaned_data['email']
         self.user.save()
 
         settings_obj.email_notifications_enabled = self.cleaned_data['email_notifications_enabled']

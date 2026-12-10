@@ -239,6 +239,8 @@ NOTIFICATION_EMAIL_SUBJECT = os.getenv('NOTIFICATION_EMAIL_SUBJECT', 'Cocos Noti
 # Optional: the address of Cocos for its users, e.g. https://example.com/cocos, to link each email to its sample
 COCOS_PUBLIC_URL = os.getenv('COCOS_PUBLIC_URL', '')
 EMAIL_TIMEOUT = 10
+# Whether Cocos offers and sends email notifications; off by default in production
+EMAIL_ENABLED = os.getenv('EMAIL_ENABLED', '1' if DEBUG else '0') == '1'
 
 # SendGrid Configuration (for production)
 # Set EMAIL_BACKEND=sendgrid_backend.SendgridBackend and SENDGRID_API_KEY in environment
