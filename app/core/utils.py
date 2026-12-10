@@ -6,8 +6,9 @@ import zipfile
 
 from django.conf import settings
 
-# Module import: core.models imports this module at load time.
 from core import models as core_models
+
+GB = 1024 ** 3
 
 
 def sha256_of(source):
@@ -22,8 +23,6 @@ def sha256_of(source):
         for chunk in stream.chunks():
             digest.update(chunk)
     return digest.hexdigest()
-
-GB = 1024 ** 3
 
 
 def check_space(user, uploads):
