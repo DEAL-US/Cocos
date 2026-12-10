@@ -52,6 +52,17 @@ class BioApiClientTests(TestCase):
         mock_get.return_value = response
         self.assertEqual(download_assembly_fasta_result("job-1"), b">x\nATG\n")
 
+    @patch("bioservice.client.requests.get")
+    def test_no_request_waits_forever_for_the_service(self, mock_get):
+        response = MagicMock(status_code=200, content=b"")
+        response.json.return_value = {"status": "running", "features": []}
+        mock_get.return_value = response
+        for call in (get_job_status, get_job_software, download_bakta_json_result, download_assembly_fasta_result):
+            with self.subTest(call.__name__):
+                mock_get.reset_mock()
+                call("job-1")
+                self.assertTrue(mock_get.call_args.kwargs.get("timeout"))
+
     @patch("bioservice.client.requests.post")
     def test_annotate_from_fasta_success(self, mock_post):
         response = MagicMock(status_code=200)

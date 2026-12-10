@@ -7,7 +7,7 @@ if os.getenv("MOCK", "false").lower() == "true":
     BASE = os.getenv("MOCK_ANNOTATION_BASE", "http://localhost:8000")
 
 def get_job_status(job_id):
-    response = requests.get(f"{BASE}/jobs/{job_id}")
+    response = requests.get(f"{BASE}/jobs/{job_id}", timeout=30)
     if response.status_code == 404:
         return None, 404
     response.raise_for_status()
@@ -88,11 +88,11 @@ def annotate_from_fasta(fasta_content, threads=4):
     return resp.json()
 
 def download_bakta_json_result(job_id):
-    response = requests.get(f"{BASE}/annotation/{job_id}/download?format=json")
+    response = requests.get(f"{BASE}/annotation/{job_id}/download?format=json", timeout=300)
     response.raise_for_status()
     return response.json()
 
 def download_assembly_fasta_result(job_id):
-    response = requests.get(f"{BASE}/assembly/{job_id}/download")
+    response = requests.get(f"{BASE}/assembly/{job_id}/download", timeout=300)
     response.raise_for_status()
     return response.content
