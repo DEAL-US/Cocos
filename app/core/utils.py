@@ -5,6 +5,7 @@ import tempfile
 import zipfile
 
 from django.conf import settings
+from django.template.defaultfilters import filesizeformat
 
 from core import models as core_models
 
@@ -34,7 +35,7 @@ def check_space(user, uploads):
         raise ValueError('The server is running out of disk space and cannot take new files now. Please try again later.')
     quota = settings.COCOS_USER_QUOTA_GB
     if quota and used_space(user) + size > quota * GB:
-        raise ValueError(f'Your files can take up to {quota:g} GB, and this upload would go over it. '
+        raise ValueError(f'Your files can take up to {filesizeformat(quota * GB)}, and this upload would go over it. '
                          'Ask the administrators of this server for more space.')
 
 

@@ -44,7 +44,7 @@ class UtilsTests(TestCase):
         self.assertEqual(used_space(self.user), 600)
         with override_settings(COCOS_USER_QUOTA_GB=1000 / GB):
             check_space(self.user, [SimpleUploadedFile("second.fasta", b"x" * 400)])
-            with self.assertRaisesMessage(ValueError, "would go over it"):
+            with self.assertRaisesMessage(ValueError, "can take up to 1000\xa0bytes, and this upload would go over it"):
                 check_space(self.user, [SimpleUploadedFile("second.fasta", b"x" * 401)])
 
     def test_upload_file_requires_a_file(self):
