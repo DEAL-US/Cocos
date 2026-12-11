@@ -7,7 +7,7 @@ nav_order: 6
 
 Competency queries are questions that the semantic layer of Cocos must be able to answer. Each one is a SPARQL query that checks a requirement of Cocos against real data. If a query gives the expected answer, the descriptions hold the information the requirement needs.
 
-Three of them run on the public SPARQL endpoint of the registry (https://gin.us.es/cocos/sparql), which describes the steps and models. The other three run on the RDF that Cocos exports for a sample ([Sample Descriptions](../semantic-layer.md#sample-descriptions-rdf)), since the data of the samples is private.
+Three of them run on the public SPARQL endpoint of the registry (https://gin.us.es/cocos/sparql), which describes the steps and models. The other three run on the RDF that Cocos exports for a sample ([Sample Descriptions](../semantic-layer.md#sample-descriptions)), since the data of the samples is private.
 
 | Query         | Question                                                                                   | Requirements | Runs on      |
 | ------------- | ------------------------------------------------------------------------------------------ | ------------ | ------------ |
