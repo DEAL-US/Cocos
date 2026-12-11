@@ -76,6 +76,10 @@ CITATION.cff           how to cite Cocos
 
 Cocos is developed by María Quirós in collaboration with the [DEAL research group](https://deal.us.es) at the Universidad de Sevilla.
 
+## Citing
+
+To cite Cocos, use the metadata in [`CITATION.cff`](CITATION.cff), which GitHub also offers under _Cite this repository_. Each release is archived in Zenodo with its own DOI.
+
 ## License
 
 - The source code is under the [GNU Affero General Public License v3](LICENSE).
