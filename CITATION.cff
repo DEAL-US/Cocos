@@ -1,15 +1,45 @@
 cff-version: 1.2.0
 title: "Cocos"
-message: "If you use Cocos in a research project, please consider citing it as:"
+message: "If you use Cocos in your research, please cite it using these metadata."
+type: software
 authors:
-  - family-names: "Quirós Quiroga"
+  - family-names: "Quirós"
     given-names: "María"
     orcid: "https://orcid.org/0009-0005-7434-9883"
-  - family-names: "Ayala"
-    given-names: "Daniel"
-    orcid: "https://orcid.org/0000-0003-2095-1009"
+    affiliation: "University of Seville"
   - family-names: "Sola"
     given-names: "Fernando"
     orcid: "https://orcid.org/0000-0003-1685-3270"
-url: "https://github.com/DEAL-US/Cocos"
-license: AGPL-3.0
+    affiliation: "University of Seville"
+  - family-names: "Ayala"
+    given-names: "Daniel"
+    orcid: "https://orcid.org/0000-0003-2095-1009"
+    affiliation: "University of Seville"
+  - family-names: "Hernández"
+    given-names: "Inma"
+    orcid: "https://orcid.org/0000-0001-8920-6635"
+    affiliation: "University of Seville"
+  - family-names: "Ruiz"
+    given-names: "David"
+    orcid: "https://orcid.org/0000-0003-4460-5493"
+    affiliation: "University of Seville"
+abstract: >-
+  Cocos is an open-source web framework that brings antimicrobial resistance (AMR) prediction
+  models to the clinicians who could use them. Developers describe their models with AMRF, an
+  application profile that reuses EDAM, NCBITaxon, ARO and PROV-O, and Cocos adds them as plug-ins
+  without changing its core. Users upload sequencing reads, an assembly or an annotation of a
+  bacterial isolate, and Cocos offers the models that suit it, explains why the others do not,
+  runs the steps that prepare their input, and records the provenance of each prediction and how
+  far it can be trusted.
+keywords:
+  - antimicrobial resistance
+  - application profile
+  - SHACL
+  - model discovery
+  - provenance
+  - trust
+  - workflow composition
+version: "1.0.0"
+repository-code: "https://github.com/DEAL-US/Cocos"
+url: "https://deal-us.github.io/Cocos/"
+license: AGPL-3.0-only
