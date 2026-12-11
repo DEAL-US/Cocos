@@ -34,9 +34,11 @@ Requirements starting with RC are those of clinicians, RD those of developers, R
 | RD1         | Developers add rule-based or ML models, inside Cocos or as services, without changing its core |
 | RD2         | Developers declare the input of their model, and Cocos finds the steps that prepare it |
 | RD3         | Developers describe each model once, in a verifiable way, with its quality          |
+| RL1         | Laboratories adapt the criteria used to judge trust without changing the code      |
 | RL2         | Laboratories run heavy tools as separate services                                   |
 | RF1         | Cocos determines which steps each model needs and runs them                         |
 | RF2         | AMRF reuses existing vocabularies and extends them only where concepts are missing  |
+| RF3         | Model descriptions and provenance are available in standard, queryable formats with stable identifiers |
 
 ## Running Them
 
@@ -50,7 +52,7 @@ python docs/competency-queries/run_queries.py --ttl my-sample.ttl --endpoint htt
 
 By default it uses the public endpoint and the example sample of this folder. To query your own sample, download its RDF from its data flow page (_Provenance data_) or from `/processes/<id>/rdf/`. Its results will differ from the saved ones.
 
-The [results](results/) folder has the results obtained on 2026-12-02 (CQ1 to CQ6) and 2026-12-11 (CQ7 to CQ10), as TSV files, so they can be compared without running anything. The results of the endpoint may change as models are added to the registry.
+The [results](results/) folder has the results of each query, as TSV files, so they can be compared without running anything. The results of the endpoint may change as models are added to the registry.
 
 ## Example Sample
 
