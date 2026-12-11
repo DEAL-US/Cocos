@@ -6,12 +6,14 @@ permalink: /
 
 # Cocos Documentation
 
-| Guide                                  | What                                                                                                  |
-| -------------------------------------- | ----------------------------------------------------------------------------------------------------- |
-| [Development](development.md)          | Setting up a development environment, its configuration and the tests                                 |
-| [Production](production.md)            | The production stack of Cocos and its configuration                                                    |
-| [Extending Cocos](extending.md)        | Adding prediction models (in Cocos or in the model service), annotation parsers and trust rules, and their descriptors |
-| [Semantic Layer](semantic-layer.md)    | The registry and its SPARQL endpoint, the discovery of models, and the RDF of samples: provenance, results, RO-Crates and trust |
-| [Competency Queries](competency-queries/README.md) | SPARQL queries that check the requirements of the semantic layer, with an example sample and their results |
+Cocos brings antimicrobial resistance prediction models to the clinicians who could use them. These guides explain how to run it, how to add new models and steps to it, and how it describes everything in RDF.
 
-The bio service that runs the assembly and annotation jobs, the model service that runs the models outside Cocos, and the script that starts them together with Cocos, are documented in [Cocos-deployment](https://github.com/DEAL-US/Cocos-deployment).
+| Guide                                              | What                                                                                     |
+| -------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| [Development](development.md)                      | Setting up a development environment and running the tests                               |
+| [Production](production.md)                        | Deploying Cocos on a server and configuring it                                           |
+| [Extending Cocos](extending.md)                    | Adding prediction models, annotation parsers, processing steps and trust rules           |
+| [Semantic Layer](semantic-layer.md)                | The AMRF profile, the discovery of models, the public registry and the RDF of samples    |
+| [Competency Queries](competency-queries/README.md) | SPARQL queries that check the requirements of the semantic layer, with their results     |
+
+The bio service, the model service and the script that starts them together with Cocos are documented in [Cocos-deployment](https://github.com/DEAL-US/Cocos-deployment).

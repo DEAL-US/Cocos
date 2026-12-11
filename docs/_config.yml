@@ -1,5 +1,5 @@
 title: Cocos
-description: Framework for integrating and deploying antibiotic resistance prediction models in genomic analysis workflows
+description: Bridging the gap between clinicians and developers in antimicrobial resistance (AMR) prediction with semantics
 remote_theme: just-the-docs/just-the-docs@v0.10.1
 plugins:
   - jekyll-remote-theme

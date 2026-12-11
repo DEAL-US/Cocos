@@ -18,18 +18,20 @@ Three of them run on the public SPARQL endpoint of the registry (https://gin.us.
 | [CQ5](cq5.rq) | Which steps produce the input of each model?                                               | RF1, RD2     | endpoint     |
 | [CQ6](cq6.rq) | Which predictions of the sample should be taken with reservations, and why?                | RC4          | exported RDF |
 
-The requirements are:
+Requirements starting with RC are those of clinicians, RD those of developers and RF those of the framework.
 
-- **RC2**: clinicians see which models can be applied to a sample and why the others cannot.
-- **RC4**: clinicians know how much each prediction can be trusted and why.
-- **RC5**: clinicians see what steps led to each prediction.
-- **RD2**: developers declare the input of their model and Cocos finds the steps that prepare it.
-- **RD3**: developers describe each model once, in a verifiable way, with its quality.
-- **RF1**: Cocos determines which steps each model needs and runs them.
+| Requirement | Description                                                                         |
+| ----------- | ----------------------------------------------------------------------------------- |
+| RC2         | Clinicians see which models can be applied to a sample and why the others cannot    |
+| RC4         | Clinicians know how much each prediction can be trusted and why                     |
+| RC5         | Clinicians see what steps led to each prediction                                    |
+| RD2         | Developers declare the input of their model, and Cocos finds the steps that prepare it |
+| RD3         | Developers describe each model once, in a verifiable way, with its quality          |
+| RF1         | Cocos determines which steps each model needs and runs them                         |
 
 ## Running Them
 
-From the root of the repository, with the Python dependencies of Cocos installed (the script only needs `rdflib`):
+Run the script from the root of the repository. It only needs `rdflib`, which comes with the Python dependencies of Cocos.
 
 ```bash
 python docs/competency-queries/run_queries.py                 # print the results
@@ -43,4 +45,12 @@ The [results](results/) folder has the results obtained on 2026-12-02, as TSV fi
 
 ## Example Sample
 
-[`example/kpneumoniae-provenance.ttl`](example/kpneumoniae-provenance.ttl) is the RDF that Cocos exported for a sample of _Klebsiella pneumoniae_ ATCC BAA-2146 on https://gin.us.es/cocos. Its Illumina reads are in ENA: BioProject [PRJNA929966](https://www.ebi.ac.uk/ena/browser/view/PRJNA929966), run [SRR23290086](https://www.ebi.ac.uk/ena/browser/view/SRR23290086). Cocos assembled them with SPAdes, annotated the assembly with Bakta and applied AMRFinderPlus, `base_bakta_50`, `base_bakta_90` and `demo_carbapenemase`. The user who uploaded it appears as an anonymous `prov:Person`.
+[`example/kpneumoniae-provenance.ttl`](example/kpneumoniae-provenance.ttl) is the RDF that Cocos exported for a sample of _Klebsiella pneumoniae_ ATCC BAA-2146 on https://gin.us.es/cocos. Its Illumina reads are in ENA: BioProject [PRJNA929966](https://www.ebi.ac.uk/ena/browser/view/PRJNA929966), run [SRR23290086](https://www.ebi.ac.uk/ena/browser/view/SRR23290086). Cocos assembled the reads, annotated the assembly and applied four models, with these versions, which the RDF also records.
+
+| Step       | Software and databases                                                                         |
+| ---------- | ---------------------------------------------------------------------------------------------- |
+| Assembly   | SPAdes 4.3.0                                                                                   |
+| Annotation | Bakta 1.12.1, with its light database 6.0                                                      |
+| Prediction | AMRFinderPlus 4.2.7 with its database 2026-10-29.1 and AMRrules 1.0.1, `base_bakta_50` 1.0.0, `base_bakta_90` 1.0.0 and `demo_carbapenemase` 0.1.0 |
+
+The user who uploaded it appears as an anonymous `prov:Person`.
