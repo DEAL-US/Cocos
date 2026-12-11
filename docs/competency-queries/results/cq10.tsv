@@ -1,0 +1,3 @@
+term	label	extends
+amrf:BaktaJSON	Bakta JSON	edam:format_3464
+amrf:predictsResistanceTo	predicts resistance to	obo:IAO_0000136

@@ -1,0 +1,5 @@
+model	runs	method	entryPoint
+model:base_bakta_50	Cocos		
+model:base_bakta_90	Cocos		
+model:demo_carbapenemase	Cocos		
+model:amrfinderplus	separate service	POST	predict/amrfinderplus

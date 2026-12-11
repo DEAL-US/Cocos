@@ -1,0 +1,3 @@
+file	data	format	technique	organism
+r1	edam:data_3494	edam:format_1930	obo:NCIT_C146817	obo:NCBITaxon_573
+r2	edam:data_3494	edam:format_1930	obo:NCIT_C146817	obo:NCBITaxon_573

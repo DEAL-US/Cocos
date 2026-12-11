@@ -7,7 +7,7 @@ nav_order: 6
 
 Competency queries are questions that the semantic layer of Cocos must be able to answer. Each one is a SPARQL query that checks a requirement of Cocos against real data. If a query gives the expected answer, the descriptions hold the information the requirement needs.
 
-Three of them run on the public SPARQL endpoint of the registry (https://gin.us.es/cocos/sparql), which describes the steps and models. The other three run on the RDF that Cocos exports for a sample ([Sample Descriptions](../semantic-layer.md#sample-descriptions)), since the data of the samples is private.
+Five of them run on the public SPARQL endpoint of the registry (https://gin.us.es/cocos/sparql), which describes the steps and models. The other five run on the RDF that Cocos exports for a sample ([Sample Descriptions](../semantic-layer.md#sample-descriptions)), since the data of the samples is private.
 
 | Query         | Question                                                                                   | Requirements | Runs on      |
 | ------------- | ------------------------------------------------------------------------------------------ | ------------ | ------------ |
@@ -17,17 +17,26 @@ Three of them run on the public SPARQL endpoint of the registry (https://gin.us.
 | [CQ4](cq4.rq) | With which software and databases was the input of `base_bakta_90` prepared?               | RC4, RC5     | exported RDF |
 | [CQ5](cq5.rq) | Which steps produce the input of each model?                                               | RF1, RD2     | endpoint     |
 | [CQ6](cq6.rq) | Which predictions of the sample should be taken with reservations, and why?                | RC4          | exported RDF |
+| [CQ7](cq7.rq) | Which data did the user upload for the sample, with which technique, and of which organism? | RC1          | exported RDF |
+| [CQ8](cq8.rq) | Which steps and models did Cocos plan for the sample, after which step, and did they run?  | RC3, RF1     | exported RDF |
+| [CQ9](cq9.rq) | Which models run inside Cocos and which in a separate service, and at which entry point?   | RD1, RL2     | endpoint     |
+| [CQ10](cq10.rq) | Which terms does AMRF define, and which term of a reused vocabulary does each one extend? | RF2          | endpoint     |
 
-Requirements starting with RC are those of clinicians, RD those of developers and RF those of the framework.
+Requirements starting with RC are those of clinicians, RD those of developers, RL those of the laboratory that deploys Cocos and RF those of the framework. Together the queries cover every requirement except RL1, since the trust rules a laboratory adapts live in a configuration file and not in RDF. RF3 is covered by all of them, as they are SPARQL queries over standard formats.
 
 | Requirement | Description                                                                         |
 | ----------- | ----------------------------------------------------------------------------------- |
+| RC1         | Clinicians upload the data of a sample as they have it and indicate its organism    |
 | RC2         | Clinicians see which models can be applied to a sample and why the others cannot    |
+| RC3         | Clinicians get predictions without running tools or composing a workflow            |
 | RC4         | Clinicians know how much each prediction can be trusted and why                     |
 | RC5         | Clinicians see what steps led to each prediction                                    |
+| RD1         | Developers add rule-based or ML models, inside Cocos or as services, without changing its core |
 | RD2         | Developers declare the input of their model, and Cocos finds the steps that prepare it |
 | RD3         | Developers describe each model once, in a verifiable way, with its quality          |
+| RL2         | Laboratories run heavy tools as separate services                                   |
 | RF1         | Cocos determines which steps each model needs and runs them                         |
+| RF2         | AMRF reuses existing vocabularies and extends them only where concepts are missing  |
 
 ## Running Them
 
@@ -41,7 +50,7 @@ python docs/competency-queries/run_queries.py --ttl my-sample.ttl --endpoint htt
 
 By default it uses the public endpoint and the example sample of this folder. To query your own sample, download its RDF from its data flow page (_Provenance data_) or from `/processes/<id>/rdf/`. Its results will differ from the saved ones.
 
-The [results](results/) folder has the results obtained on 2026-12-02, as TSV files, so they can be compared without running anything. The results of the endpoint may change as models are added to the registry.
+The [results](results/) folder has the results obtained on 2026-12-02 (CQ1 to CQ6) and 2026-12-11 (CQ7 to CQ10), as TSV files, so they can be compared without running anything. The results of the endpoint may change as models are added to the registry.
 
 ## Example Sample
 

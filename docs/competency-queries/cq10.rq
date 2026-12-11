@@ -1,0 +1,19 @@
+PREFIX schema: <https://schema.org/>
+PREFIX bsc: <https://bioschemas.org/properties/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX obo: <http://purl.obolibrary.org/obo/>
+PREFIX edam: <http://edamontology.org/>
+PREFIX dqv: <http://www.w3.org/ns/dqv#>
+PREFIX amrf: <https://w3id.org/amrf/>
+PREFIX prov: <http://www.w3.org/ns/prov#>
+PREFIX dcterms: <http://purl.org/dc/terms/>
+PREFIX oa: <http://www.w3.org/ns/oa#>
+PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+
+# CQ10. Which terms does AMRF define, and which term of a reused vocabulary does each one extend?
+# Runs on the SPARQL endpoint of the registry. Requirements: RF2.
+SELECT ?term ?label ?extends WHERE {
+  ?term rdfs:isDefinedBy amrf: ; rdfs:label ?label .
+  { ?term rdfs:subClassOf ?extends } UNION { ?term rdfs:subPropertyOf ?extends }
+}
+ORDER BY ?term

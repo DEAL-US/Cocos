@@ -1,0 +1,8 @@
+order	planned	after	status
+1	step:assembly_illumina		schema:CompletedActionStatus
+2	model:amrfinderplus	step:assembly_illumina	schema:CompletedActionStatus
+2	step:bakta_annotation	step:assembly_illumina	schema:CompletedActionStatus
+3	step:extract_bakta_json	step:bakta_annotation	schema:CompletedActionStatus
+4	model:base_bakta_50	step:extract_bakta_json	schema:CompletedActionStatus
+4	model:base_bakta_90	step:extract_bakta_json	schema:CompletedActionStatus
+4	model:demo_carbapenemase	step:extract_bakta_json	schema:CompletedActionStatus

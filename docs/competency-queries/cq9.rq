@@ -1,0 +1,21 @@
+PREFIX schema: <https://schema.org/>
+PREFIX bsc: <https://bioschemas.org/properties/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX obo: <http://purl.obolibrary.org/obo/>
+PREFIX edam: <http://edamontology.org/>
+PREFIX dqv: <http://www.w3.org/ns/dqv#>
+PREFIX amrf: <https://w3id.org/amrf/>
+PREFIX prov: <http://www.w3.org/ns/prov#>
+PREFIX dcterms: <http://purl.org/dc/terms/>
+PREFIX oa: <http://www.w3.org/ns/oa#>
+PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+
+# CQ9. Which models run inside Cocos and which in a separate service, and at which entry point?
+# Runs on the SPARQL endpoint of the registry. Requirements: RD1, RL2.
+SELECT ?model ?runs ?method ?entryPoint WHERE {
+  ?model schema:featureList edam:operation_3482 .
+  OPTIONAL { ?model schema:potentialAction/schema:target ?target .
+             ?target schema:httpMethod ?method ; schema:urlTemplate ?entryPoint . }
+  BIND(IF(BOUND(?target), "separate service", "Cocos") AS ?runs)
+}
+ORDER BY ?runs ?model

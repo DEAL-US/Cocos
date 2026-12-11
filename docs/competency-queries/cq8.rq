@@ -1,0 +1,27 @@
+PREFIX schema: <https://schema.org/>
+PREFIX bsc: <https://bioschemas.org/properties/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX obo: <http://purl.obolibrary.org/obo/>
+PREFIX edam: <http://edamontology.org/>
+PREFIX dqv: <http://www.w3.org/ns/dqv#>
+PREFIX amrf: <https://w3id.org/amrf/>
+PREFIX prov: <http://www.w3.org/ns/prov#>
+PREFIX dcterms: <http://purl.org/dc/terms/>
+PREFIX oa: <http://www.w3.org/ns/oa#>
+PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX p-plan: <http://purl.org/net/p-plan#>
+
+# CQ8. Which steps and models did Cocos plan for the sample, after which step, and did they run?
+# Runs on the RDF exported for a sample. Requirements: RC3, RF1.
+SELECT ?order ?planned ?after ?status WHERE {
+  {
+    SELECT ?step (COUNT(DISTINCT ?earlier) AS ?order) WHERE {
+      ?step a p-plan:Step ; p-plan:isPrecededBy* ?earlier .
+    }
+    GROUP BY ?step
+  }
+  ?step dcterms:type ?planned .
+  OPTIONAL { ?step p-plan:isPrecededBy/dcterms:type ?after }
+  OPTIONAL { ?task p-plan:correspondsToStep ?step ; schema:actionStatus ?status }
+}
+ORDER BY ?order ?planned

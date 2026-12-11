@@ -1,7 +1,7 @@
 """Run the competency queries of Cocos.
 
-CQ1, CQ2 and CQ5 run on the public SPARQL endpoint of the registry.
-CQ3, CQ4 and CQ6 run on the RDF that Cocos exports for a sample (by default, the example in this folder).
+CQ1, CQ2, CQ5, CQ9 and CQ10 run on the public SPARQL endpoint of the registry.
+CQ3, CQ4, CQ6, CQ7 and CQ8 run on the RDF that Cocos exports for a sample (by default, the example in this folder).
 
 Usage, from the root of the repository:
     python docs/competency-queries/run_queries.py [--endpoint URL] [--ttl FILE] [--save]
@@ -19,11 +19,13 @@ from rdflib import Graph
 HERE = Path(__file__).resolve().parent
 ENDPOINT = "https://gin.us.es/cocos/sparql"
 EXAMPLE_TTL = HERE / "example" / "kpneumoniae-provenance.ttl"
-ENDPOINT_QUERIES = ["cq1", "cq2", "cq5"]
-SAMPLE_QUERIES = ["cq3", "cq4", "cq6"]
+ENDPOINT_QUERIES = ["cq1", "cq2", "cq5", "cq9", "cq10"]
+SAMPLE_QUERIES = ["cq3", "cq4", "cq6", "cq7", "cq8"]
 PREFIXES = {
     "http://purl.obolibrary.org/obo/": "obo:",
     "http://edamontology.org/": "edam:",
+    "https://w3id.org/amrf/": "amrf:",
+    "https://schema.org/": "schema:",
     "https://w3id.org/cocos/model/": "model:",
     "https://w3id.org/cocos/step/": "step:",
 }
