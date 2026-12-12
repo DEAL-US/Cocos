@@ -17,3 +17,7 @@ Cocos brings antimicrobial resistance prediction models to the clinicians who co
 | [Competency Queries](competency-queries/README.md) | SPARQL queries that check the requirements of the semantic layer, with their results     |
 
 The bio service, the model service and the script that starts them together with Cocos are documented in [Cocos-deployment](https://github.com/DEAL-US/Cocos-deployment).
+
+## Try Cocos
+
+A public deployment runs at [gin.us.es/cocos](https://gin.us.es/cocos/). To try it without creating an account, log in with the user `test_user` and the password `testingtesting`. This account is shared, so anyone using it can see the samples uploaded with it. Please do not upload private data.
