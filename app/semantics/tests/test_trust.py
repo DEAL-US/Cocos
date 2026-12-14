@@ -47,6 +47,11 @@ class TrustRulesFileTests(SimpleTestCase):
             'missing text': (lambda c: c['rules']['model_quality']['text'].pop('caution'), 'has no "caution"'),
             'unknown value': (lambda c: c['rules']['model_quality']['text'].update(caution='{auc}'), 'unknown value'),
             'missing level': (lambda c: c['levels'].pop('caution'), '[levels] has no "caution"'),
+            'levels not a table': (lambda c: c.update(levels=5), '[levels] must be a table'),
+            'rule not a table': (lambda c: c['rules'].update(species=True), '[rules.species] must be a table'),
+            'texts not a table': (lambda c: c['rules']['species'].update(text='x'), '[rules.species.text] must be a table'),
+            'attribute of a value': (lambda c: c['rules']['model_quality']['text'].update(caution='{f1.x}'),
+                                     'unknown value'),
         }
         for label, (change, message) in cases.items():
             with self.subTest(label):

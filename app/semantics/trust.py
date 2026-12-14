@@ -78,18 +78,30 @@ def load_rules(path=None):
 def check_rules(config):
     """Raise RulesError with every mistake of the rules `config`."""
     problems = []
-    levels = config.get('levels', {})
+    levels = _table(config, 'levels', '[levels]', problems)
     problems += [f'[levels] has no "{judgement}"' for judgement in JUDGEMENTS if judgement not in levels]
-    rules = config.get('rules', {})
+    rules = _table(config, 'rules', '[rules]', problems)
     problems += [f'[rules.{name}] is not a rule Cocos knows' for name in sorted(set(rules) - set(RULES))]
     for name, spec in RULES.items():
         rule = rules.get(name)
         if rule is None:
             problems.append(f'[rules.{name}] is missing')
             continue
+        if not isinstance(rule, dict):
+            problems.append(f'[rules.{name}] must be a table')
+            continue
         problems += _rule_problems(name, rule, spec)
     if problems:
         raise RulesError('; '.join(problems))
+
+
+def _table(config, key, name, problems):
+    """config[key] if it is a table (empty if missing); otherwise a problem, and an empty table."""
+    value = config.get(key, {})
+    if isinstance(value, dict):
+        return value
+    problems.append(f'{name} must be a table')
+    return {}
 
 
 def _rule_problems(name, rule, spec):
@@ -102,7 +114,7 @@ def _rule_problems(name, rule, spec):
     for outcome in spec['outcomes']:
         if outcome not in JUDGEMENTS and rule.get(outcome) not in JUDGEMENTS:
             problems.append(f'[rules.{name}] {outcome} must be one of {", ".join(JUDGEMENTS)}')
-    texts = rule.get('text', {})
+    texts = _table(rule, 'text', f'[rules.{name}.text]', problems)
     sample_values = {value: '…' for value in spec['values']}
     for outcome in ('for', *spec['outcomes']):
         if not isinstance(texts.get(outcome), str):
@@ -110,7 +122,7 @@ def _rule_problems(name, rule, spec):
             continue
         try:
             texts[outcome].format(**sample_values)
-        except (KeyError, IndexError, ValueError) as error:
+        except (KeyError, IndexError, ValueError, AttributeError) as error:
             problems.append(f'[rules.{name}.text] {outcome} uses an unknown value: {error}')
     return problems
 
