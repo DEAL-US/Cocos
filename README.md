@@ -5,6 +5,7 @@
 [![Documentation](https://img.shields.io/badge/docs-deal--us.github.io%2FCocos-blue)](https://deal-us.github.io/Cocos/)
 [![License: AGPL v3](https://img.shields.io/badge/license-AGPLv3-blue)](LICENSE)
 [![bio.tools](https://img.shields.io/badge/bio.tools-cocos-blue)](https://bio.tools/cocos)
+[![DOI](https://img.shields.io/badge/DOI-10.5281%2Fzenodo.25193013-blue)](https://doi.org/10.5281/zenodo.25193013)
 [![AMRF DOI](https://img.shields.io/badge/AMRF%20DOI-10.5281%2Fzenodo.24083395-blue)](https://doi.org/10.5281/zenodo.24083395)
 
 Bridging the gap between clinicians and developers in antimicrobial resistance (AMR) prediction with semantics.
