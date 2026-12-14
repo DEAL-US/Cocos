@@ -14,7 +14,10 @@
   <div class="auth-card">
     <div class="auth-card-header">
       <span class="auth-eyebrow">Profile</span>
-      {% if 'email' in form.fields %}
+      {% if shared_account %}
+      <h1 class="auth-card-title">Shared account</h1>
+      <p class="auth-card-subtitle">This account is shared with anyone who wants to try Cocos, so its email and password cannot be changed.</p>
+      {% elif 'email' in form.fields %}
       <h1 class="auth-card-title">Notification settings</h1>
       <p class="auth-card-subtitle">Update your email preferences.</p>
       {% else %}
@@ -23,6 +26,11 @@
       {% endif %}
     </div>
     <div class="auth-card-body">
+      {% if shared_account %}
+      <div class="auth-actions">
+        <a href="{% url 'home' %}" class="text-sm">Back to home</a>
+      </div>
+      {% else %}
       <form method="post" novalidate>
         {% csrf_token %}
 
@@ -108,6 +116,7 @@
           <button class="btn btn-primary" type="submit">Save changes</button>
         </div>
       </form>
+      {% endif %}
     </div>
   </div>
 </section>

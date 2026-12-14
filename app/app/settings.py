@@ -215,6 +215,9 @@ COCOS_SPARQL_URL = os.getenv('COCOS_SPARQL_URL', 'https://w3id.org/cocos/sparql'
 # each user can take. Without them there is no limit.
 COCOS_MIN_FREE_DISK_GB = float(os.getenv('COCOS_MIN_FREE_DISK_GB') or 0)
 COCOS_USER_QUOTA_GB = float(os.getenv('COCOS_USER_QUOTA_GB') or 0)
+# Accounts shared with anyone who wants to try Cocos, comma-separated: their email and password
+# cannot be changed, so that nobody can lock the others out.
+COCOS_SHARED_ACCOUNTS = {name.strip() for name in os.getenv('COCOS_SHARED_ACCOUNTS', '').split(',') if name.strip()}
 
 # Version of Cocos, recorded in the software of every task. Raise it with each release.
 COCOS_VERSION = '0.3.0-dev'

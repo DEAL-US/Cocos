@@ -92,3 +92,42 @@ class ProfileWithoutEmailTests(TestCase):
         self.assertTrue(self.user.check_password('New-pass-456'))
         self.assertEqual(self.user.email, 'old@example.com')
         self.assertFalse(UserNotificationSettings.objects.filter(user=self.user, email_notifications_enabled=True).exists())
+
+
+@override_settings(EMAIL_ENABLED=True, COCOS_SHARED_ACCOUNTS={'test_user'})
+class SharedAccountTests(TestCase):
+    def setUp(self):
+        self.user = User.objects.create_user(username='test_user', password='Shared-pass-123', email='')
+        self.client.login(username='test_user', password='Shared-pass-123')
+
+    def test_its_email_and_password_cannot_be_changed_from_the_profile(self):
+        response = self.client.post(reverse('accounts:profile'), data={
+            'email': 'attacker@example.com', 'current_password': 'Shared-pass-123',
+            'new_password1': 'New-pass-456', 'new_password2': 'New-pass-456'})
+        self.assertRedirects(response, reverse('accounts:profile'), fetch_redirect_response=False)
+        self.user.refresh_from_db()
+        self.assertEqual(self.user.email, '')
+        self.assertTrue(self.user.check_password('Shared-pass-123'))
+
+    def test_its_password_cannot_be_changed_from_the_password_change_page(self):
+        response = self.client.post(reverse('accounts:password_change'), data={
+            'old_password': 'Shared-pass-123', 'new_password1': 'New-pass-456', 'new_password2': 'New-pass-456'})
+        self.assertRedirects(response, reverse('accounts:profile'), fetch_redirect_response=False)
+        self.user.refresh_from_db()
+        self.assertTrue(self.user.check_password('Shared-pass-123'))
+
+    def test_the_profile_says_that_it_is_shared_and_shows_no_form(self):
+        response = self.client.get(reverse('accounts:profile'))
+        self.assertContains(response, 'This account is shared')
+        self.assertNotContains(response, 'Current password')
+
+
+class PasswordChangePageTests(TestCase):
+    def test_other_users_can_still_change_their_password(self):
+        user = User.objects.create_user(username='user', password='Old-pass-123')
+        self.client.login(username='user', password='Old-pass-123')
+        response = self.client.post(reverse('accounts:password_change'), data={
+            'old_password': 'Old-pass-123', 'new_password1': 'New-pass-456!x', 'new_password2': 'New-pass-456!x'})
+        self.assertRedirects(response, reverse('accounts:password_change_done'), fetch_redirect_response=False)
+        user.refresh_from_db()
+        self.assertTrue(user.check_password('New-pass-456!x'))

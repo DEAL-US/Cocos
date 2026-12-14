@@ -69,6 +69,7 @@ These other values are optional.
 | `COCOS_PUBLIC_URL`                                        | The address of Cocos, used in the links of the emails              |
 | `COCOS_MIN_FREE_DISK_GB`                                  | Free disk below which new uploads are refused                      |
 | `COCOS_USER_QUOTA_GB`                                     | Space that the files of each user can take                         |
+| `COCOS_SHARED_ACCOUNTS`                                   | Users shared with anyone, comma-separated, whose email and password cannot be changed |
 
 ### Trust rules
 

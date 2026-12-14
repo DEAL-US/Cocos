@@ -7,6 +7,7 @@ urlpatterns = [
         include(
             (
                 [
+                    path('password_change/', views.password_change, name='password_change'),
                     path('', include('django.contrib.auth.urls')),
                     path('register/', views.register, name='register'),
                     path('profile/', views.profile_settings, name='profile'),
