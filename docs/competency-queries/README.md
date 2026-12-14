@@ -11,9 +11,9 @@ Five of them run on the public SPARQL endpoint of the registry (https://gin.us.e
 
 | Query         | Question                                                                                   | Requirements | Runs on      |
 | ------------- | ------------------------------------------------------------------------------------------ | ------------ | ------------ |
-| [CQ1](cq1.rq) | Which models can be applied to a sample of _E. coli_ (through the NCBITaxon hierarchy)?    | RC2          | endpoint     |
-| [CQ2](cq2.rq) | Which models predict resistance to meropenem and what quality do they declare for it?      | RD3          | endpoint     |
-| [CQ3](cq3.rq) | Which models gave a verdict about meropenem for the sample and which genes is it based on? | RC5          | exported RDF |
+| [CQ1](cq1.rq) | Which models can be applied to a sample of _E. coli_?                                      | RC2          | endpoint     |
+| [CQ2](cq2.rq) | Which models predict meropenem resistance, and with what quality?                          | RD3          | endpoint     |
+| [CQ3](cq3.rq) | Which verdicts about meropenem did the sample get, and from which genes?                   | RC5          | exported RDF |
 | [CQ4](cq4.rq) | With which software and databases was the input of `base_bakta_90` prepared?               | RC4, RC5     | exported RDF |
 | [CQ5](cq5.rq) | Which steps produce the input of each model?                                               | RF1, RD2     | endpoint     |
 | [CQ6](cq6.rq) | Which predictions of the sample should be taken with reservations, and why?                | RC4          | exported RDF |

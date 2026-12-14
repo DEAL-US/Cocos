@@ -10,7 +10,7 @@ PREFIX dcterms: <http://purl.org/dc/terms/>
 PREFIX oa: <http://www.w3.org/ns/oa#>
 PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
 
-# CQ3. Which models gave a verdict about meropenem for the sample, and which genes is it based on?
+# CQ3. Which verdicts about meropenem did the sample get, and from which genes?
 # Runs on the RDF exported for a sample. Requirements: RC5.
 SELECT ?model ?verdict (GROUP_CONCAT(DISTINCT ?gene; separator=", ") AS ?genes) WHERE {
   ?result obo:IAO_0000136 obo:ARO_0000073 ; rdf:type ?verdict ;
