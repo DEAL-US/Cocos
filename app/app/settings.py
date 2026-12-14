@@ -220,7 +220,7 @@ COCOS_USER_QUOTA_GB = float(os.getenv('COCOS_USER_QUOTA_GB') or 0)
 COCOS_SHARED_ACCOUNTS = {name.strip() for name in os.getenv('COCOS_SHARED_ACCOUNTS', '').split(',') if name.strip()}
 
 # Version of Cocos, recorded in the software of every task. Raise it with each release.
-COCOS_VERSION = '0.3.0-dev'
+COCOS_VERSION = '1.0.0'
 
 # Email
 if DEBUG:
