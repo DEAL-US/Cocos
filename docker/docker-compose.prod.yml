@@ -35,7 +35,7 @@ services:
       sh -c "
       python manage.py migrate --noinput &&
       python manage.py collectstatic --noinput --clear &&
-      gunicorn app.wsgi:application --bind 0.0.0.0:8000 --workers 2 --timeout 120 --worker-class sync --max-requests 1000
+      gunicorn app.wsgi:application --bind 0.0.0.0:8000 --workers 2 --timeout 300 --worker-class sync --max-requests 1000
       "
     env_file:
       - ../.env.prod
