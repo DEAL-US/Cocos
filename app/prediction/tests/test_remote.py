@@ -193,7 +193,7 @@ class RemotePredictionFlowTests(FlowTestMixin, TestCase):
 
         self.assertEqual(task.status, TaskStatus.FAILED)
         self.assertEqual(task.error, 'The tool failed on its input')
-        self.assertEqual(run.data, [[NO_RESULT]] * 3)
+        self.assertEqual(run.status, TaskStatus.FAILED)  # its only model failed
 
     def test_a_busy_service_does_not_start_the_job(self):
         step = get_step('predict_fake_remote')

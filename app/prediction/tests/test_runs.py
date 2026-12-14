@@ -90,6 +90,14 @@ class PredictionRunTests(FlowTestMixin, TestCase):
         self.assertEqual(first.tasks.count(), 1)
         self.assertEqual(second.tasks.count(), 1)
 
+    def test_the_run_fails_when_every_model_fails(self):
+        run = self.predict(['fake_broken'], ['amikacin'])
+
+        self.assertEqual(run.status, TaskStatus.FAILED)
+        self.assertIsNone(run.output_csv)
+        self.assertEqual(self.notifications()[-1], (TaskNotification.EVENT_FAILED,
+                         'The prediction for the sample sample.json failed. See the sample page for details.'))
+
 
 class PreparePredictionCsvTests(TestCase):
     def test_rounds_values_blanks_missing_and_averages(self):

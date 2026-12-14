@@ -32,7 +32,7 @@ def finish_run_if_done(run_id, last_task):
 
     Every prediction node of the run must have a finished task, or be cancelled because its
     preparation failed. Models that failed, were cancelled, or could not predict an antibiotic
-    appear as NO_RESULT. If every model was cancelled, the run fails.
+    appear as NO_RESULT. If every model was cancelled or failed, the run fails.
     """
     with transaction.atomic():
         run = PredictionRun.objects.select_for_update().select_related('process').get(pk=run_id)
@@ -54,6 +54,11 @@ def finish_run_if_done(run_id, last_task):
                                           "a step that prepares its data failed. The sample page says why.")
             return True
 
+        if all(task.status == TaskStatus.FAILED for task in tasks):
+            run.status = TaskStatus.FAILED
+            run.save()
+            return _notify_run_finished(run, last_task)
+
         results_by_model = {task.get_step().model_name: task.results for task in tasks}
         matrix = {
             'models': run.selected_models,
@@ -72,7 +77,10 @@ def finish_run_if_done(run_id, last_task):
             logger.exception("Could not build the results of prediction run %s", run.pk)
             run.status = TaskStatus.FAILED
         run.save()
+    return _notify_run_finished(run, last_task)
 
+
+def _notify_run_finished(run, last_task):
     user = run.process.user
     if run.status == TaskStatus.COMPLETED:
         notify_user_conversion_complete(user, last_task, f"The prediction for the sample {run.process.name} is complete. "
